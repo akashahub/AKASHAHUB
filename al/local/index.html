@@ -106,7 +106,7 @@ const cityAreas=[
 {city:"Prado",areas:["Centro","Cumuruxatiba","Guaratiba"]},
 {city:"Porto Seguro",areas:["Centro","Arraial d’Ajuda","Trancoso","Caraíva"]}
 ];
-let user=null,businesses=[],batches=[],demos=[],proposals=[],finance=[],demoVersions=[],activities=[],unsubs=[],map=null,businessLocationMap=null,businessLocationMarker=null,activeDemo=null,shareUrl="",activeBusiness=null;
+let user=null,businesses=[],batches=[],demos=[],proposals=[],finance=[],demoVersions=[],activities=[],unsubs=[],map=null,businessLocationMap=null,businessLocationMarker=null,activeDemo=null,shareUrl="",activeBusiness=null,seedImportStarted=false;
 function toast(m){$("toast").textContent=m;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function authorized(u){return !!u&&(u.uid===MENTOR_UID||MENTOR_EMAILS.includes((u.email||"").toLowerCase()))}
 function showAuth(msg=""){ $("authScreen").classList.remove("hidden");$("app").classList.add("hidden");$("deniedScreen").classList.add("hidden");$("authMsg").textContent=msg}
@@ -119,10 +119,40 @@ const shareToken=new URLSearchParams(location.search).get("share");
 onAuthStateChanged(auth,u=>{user=u;if(shareToken){showSharedPreview(shareToken);return}if(!u){showAuth();return}if(!authorized(u)){showDenied();return}showApp();startData()});
 async function showSharedPreview(token){$("sharedScreen").classList.remove("hidden");$("authScreen").classList.add("hidden");$("deniedScreen").classList.add("hidden");$("app").classList.add("hidden");try{const snap=await getDoc(doc(db,"alLocalDemoShares",token));if(!snap.exists()||snap.data().active!==true){$("sharedTitle").textContent="Link indisponível";$("sharedNotice").textContent="Esta prévia foi revogada ou não existe mais.";return}const data=snap.data();$("sharedTitle").textContent=data.businessName||"Demonstração";$("sharedFrame").srcdoc=data.html||"";$("sharedNotice").textContent="Prévia conceitual · Akasha Hub · Não é um site oficial publicado."}catch(e){$("sharedTitle").textContent="Não foi possível abrir a prévia";$("sharedNotice").textContent="Verifique sua conexão e tente novamente.";console.error(e)}}
 function startData(){unsubs.forEach(f=>f());unsubs=[];$("connectionStatus").textContent="Conectando ao Firestore…";
-const watch=(name,cb)=>unsubs.push(onSnapshot(collection(db,name),snap=>{cb(snap.docs.map(d=>({id:d.id,...d.data()})));renderAll();$("connectionStatus").textContent="● Firestore conectado" },e=>{$("connectionStatus").textContent="Erro Firestore: "+(e.code||e.message);console.error(name,e)}));
+const watch=(name,cb)=>unsubs.push(onSnapshot(collection(db,name),snap=>{cb(snap.docs.map(d=>({id:d.id,...d.data()})));renderAll();$("connectionStatus").textContent="● Firestore conectado";if(name==="alLocalBusinesses")void importSeedLeads()},e=>{$("connectionStatus").textContent="Erro Firestore: "+(e.code||e.message);console.error(name,e)}));
 watch("alLocalBusinesses",v=>businesses=v);watch("alLocalActivities",v=>activities=v);watch("alLocalBatches",v=>batches=v);watch("alLocalDemos",v=>demos=v);watch("alLocalProposals",v=>proposals=v);watch("alLocalFinance",v=>finance=v);watch("alLocalDemoVersions",v=>demoVersions=v);
 }
 async function addRecord(col,data){return addDoc(collection(db,col),{...data,createdAt:serverTimestamp(),createdBy:user.uid,updatedAt:serverTimestamp()})}
+async function importSeedLeads(){
+ if(seedImportStarted||!user)return;
+ seedImportStarted=true;
+ try{
+  const response=await fetch("./leads-seed.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Não foi possível carregar a base inicial ("+response.status+").");
+  const seed=await response.json();
+  const keyOf=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const existing=new Set(businesses.map(b=>keyOf(b.name)));
+  let added=0;
+  for(const lead of seed){
+   const key=keyOf(lead.name);
+   if(!key||existing.has(key))continue;
+   const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([lead.name,lead.address,lead.neighborhood,"Lauro de Freitas BA"].filter(Boolean).join(", "));
+   await addRecord("alLocalBusinesses",{
+    name:lead.name,segment:lead.segment,city:"Lauro de Freitas",neighborhood:lead.neighborhood,address:lead.address,
+    phone:lead.phone||"",instagram:"",maps,website:"",audit:"Sem site identificado",status:"Nova oportunidade",salesStage:"Novo lead",
+    lat:null,lng:null,nextAction:"Validar site próprio, funcionamento e contato",followUp:"",
+    siteVerification:"Pendente",source:lead.source,
+    notes:"Lead encontrado em diretório público. A listagem consultada não exibe site próprio; isso não confirma ausência definitiva de site. Validar pelo nome da empresa e Google Maps antes da abordagem. Fonte: "+lead.source
+   });
+   existing.add(key);added++;
+  }
+  toast(added?added+" empresas adicionadas ao CRM. Revise o site antes da abordagem.":"A base inicial já está cadastrada; nenhum duplicado foi criado.");
+ }catch(error){
+  seedImportStarted=false;
+  console.error("Importação inicial de leads:",error);
+  toast("Não foi possível importar a base inicial: "+(error.message||error));
+ }
+}
 async function updateRecord(col,id,data){return updateDoc(doc(db,col,id),{...data,updatedAt:serverTimestamp(),updatedBy:user.uid})}
 function goto(name){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+name));document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===name));if(name==="territories")setTimeout(initMap,100)}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>goto(b.dataset.view));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>goto(b.dataset.goto));
