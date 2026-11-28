@@ -1,5 +1,4 @@
 import { session, isMentorSession } from "./auth.js";
-import { navigate } from "./navigation.js";
 import { activeHubContext, loadAuthorizedMentees } from "./hub-context.js?v=etapa4-1";
 import { db } from "../../firebase/firebase-config.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -653,28 +652,6 @@ export function bindMasterPromptMap() {
     [search,phase,dept,context].forEach(el=>el?.addEventListener("input",draw));
     draw();
   }
-  // Deep link vindo de uma fase: abre a Matriz de Capacidades e entra
-  // diretamente na mesma tela acionada por "Construir prompt".
-  const deepLink = new URLSearchParams(window.location.search);
-  const requestedCapability = deepLink.get("capability");
-  const requestedSpecialized = deepLink.get("specialized");
-  if (requestedCapability && CAPABILITIES.some(c => c.id === requestedCapability)) {
-    showTab("capabilities");
-    panel.innerHTML = renderPromptDetail(requestedCapability);
-    deepLink.delete("capability");
-    deepLink.delete("specialized");
-    deepLink.delete("open");
-    const cleanQuery = deepLink.toString();
-    history.replaceState({}, "", window.location.pathname + (cleanQuery ? "?" + cleanQuery : "") + window.location.hash);
-  } else if (requestedSpecialized && SPECIALIZED_PROMPTS.some(item => item.id === requestedSpecialized)) {
-    showTab("specialized");
-    panel.innerHTML = renderSpecializedDetail(requestedSpecialized);
-    deepLink.delete("specialized");
-    deepLink.delete("capability");
-    deepLink.delete("open");
-    const cleanQuery = deepLink.toString();
-    history.replaceState({}, "", window.location.pathname + (cleanQuery ? "?" + cleanQuery : "") + window.location.hash);
-  }
   root.addEventListener("click",e=>{
     const tab=e.target.closest("[data-pm-tab]");
     if(tab){showTab(tab.dataset.pmTab);return;}
@@ -711,63 +688,42 @@ export function renderPhasePromptAccess(phaseId) {
   if (!phase) return "";
   const capabilities = CAPABILITIES.filter(c => c.phases.includes(phase.id));
   const specialized = SPECIALIZED_PROMPTS.filter(item => String(item.phase).toUpperCase() === phase.id);
-  const promptCount = capabilities.length + specialized.length;
-  return '<section class="pm-journey-prompts pm-journey-prompts--' + esc(phase.id.toLowerCase()) + '">' +
-    '<div class="pm-journey-prompts-head"><div><div class="pm-eyebrow">AKASHA HUB · BIBLIOTECA OPERACIONAL</div>' +
+  return '<section class="pm-journey-prompts" style="margin:26px 0;padding:18px;border:1px solid var(--line,rgba(205,174,94,.35));border-radius:14px;background:var(--surface,rgba(255,255,255,.02))">' +
+    '<div class="pm-eyebrow">AKASHA HUB · BIBLIOTECA OPERACIONAL</div>' +
     '<h3 class="section-h">Prompts desta fase</h3>' +
-    '<p class="notes-hint">Os prompts ficam organizados na Biblioteca. Selecione um para abrir sua capacidade na Matriz e entrar diretamente em Construir Prompt.</p></div>' +
-    '<span class="pm-journey-count">' + promptCount + ' prompts</span></div>' +
-    '<details class="pm-journey-accordion"><summary><span>◇</span> Prompts da fase <small>' + capabilities.length + ' capacidades · ' + specialized.length + ' receitas especializadas</small><b>＋</b></summary>' +
-    '<div class="pm-phase-prompt-list">' +
-    capabilities.map(c => '<button type="button" class="pm-journey-prompt-link" data-open-journey-prompt="' + esc(c.id) + '">' +
-      '<span class="pm-journey-prompt-code">' + esc(c.id) + '</span><span class="pm-journey-prompt-copy"><strong>' + esc(c.title) + '</strong><small>' + esc(c.department.replace(/^[0-9]+ · /,"")) + ' · ' + esc(c.group) + '</small></span><span class="pm-journey-prompt-arrow">↗</span></button>'
-    ).join("") +
-    (specialized.length ? '<div class="pm-journey-special-heading">Receitas especializadas</div>' + specialized.map(item => {
+    '<p class="notes-hint">Acesse os prompts no próprio percurso. Cada modelo é construído a partir da capacidade original; revise o contexto, personalize e só então envie à IA. Os aplicativos existentes continuam sendo a fonte oficial dos registros e operações.</p>' +
+    '<p class="notes-hint"><strong>' + capabilities.length + '</strong> capacidades relacionadas · <strong>' + specialized.length + '</strong> receitas especializadas cadastradas nesta fase.</p>' +
+    '<div class="pm-phase-prompt-list">' + capabilities.map(c =>
+      '<details style="margin:10px 0;padding:12px;border:1px solid var(--line,#39342d);border-radius:10px">' +
+      '<summary style="cursor:pointer"><strong>' + esc(c.id) + ' · ' + esc(c.title) + '</strong><small style="display:block;color:var(--muted);margin-top:4px">' + contextPill(c.contextScope) + ' · ' + esc(c.department.replace(/^[0-9]+ · /,"")) + ' · ' + esc(c.group) + '</small></summary>' +
+      '<p class="notes-hint">' + esc(c.reason) + '</p>' +
+      '<textarea data-journey-prompt="' + esc(c.id) + '" spellcheck="false" style="width:100%;min-height:260px;margin:10px 0;padding:12px;box-sizing:border-box">' + esc(applySharedContext(promptForCapability(c),c.contextScope)) + '</textarea>' +
+      '<button class="tool-btn" type="button" data-copy-journey-prompt="' + esc(c.id) + '">Copiar prompt</button>' +
+      '<span data-journey-prompt-status="' + esc(c.id) + '" role="status" aria-live="polite" style="margin-left:10px"></span>' +
+      '</details>'
+    ).join("") + '</div>' +
+    (specialized.length ? '<h4 class="section-h" style="margin-top:24px">Receitas especializadas desta fase</h4><div class="pm-phase-prompt-list">' + specialized.map(item => {
+      const key = "specialized-" + item.id;
       const linked = (item.capabilityIds || []).map(id => CAPABILITIES.find(c => c.id === id)).filter(Boolean);
-      const capabilityId = linked[0]?.id || "";
-      return '<button type="button" class="pm-journey-prompt-link pm-journey-prompt-link--special" ' +
-        (capabilityId ? 'data-open-journey-prompt="' + esc(capabilityId) + '"' : 'data-open-specialized-prompt="' + esc(item.id) + '"') + '>' +
-        '<span class="pm-journey-prompt-code">' + esc(item.id) + '</span><span class="pm-journey-prompt-copy"><strong>' + esc(item.title) + '</strong><small>' + esc(item.category) + (linked.length ? ' · ' + esc(linked[0].title) : ' · vínculo de capacidade pendente') + '</small></span><span class="pm-journey-prompt-arrow">↗</span></button>';
-    }).join("") : "") +
-    '</div></details></section>';
+      const linkedText = linked.length ? linked.map(c => c.id + " · " + c.title).join("; ") : "Vínculo pendente de revisão";
+      return '<details style="margin:10px 0;padding:12px;border:1px solid var(--line,#39342d);border-radius:10px">' +
+        '<summary style="cursor:pointer"><strong>' + esc(item.id) + ' · ' + esc(item.title) + '</strong><small style="display:block;color:var(--muted);margin-top:4px">' + contextPill(item.contextScope) + ' · ' + esc(item.category) + ' · Capacidades: ' + esc(linkedText) + '</small></summary>' +
+        '<p class="notes-hint">' + esc(item.mission) + '</p>' +
+        '<textarea data-journey-prompt="' + esc(key) + '" spellcheck="false" style="width:100%;min-height:260px;margin:10px 0;padding:12px;box-sizing:border-box">' + esc(applySharedContext(buildSpecializedPrompt(item),item.contextScope)) + '</textarea>' +
+        '<button class="tool-btn" type="button" data-copy-journey-prompt="' + esc(key) + '">Copiar prompt especializado</button>' +
+        '<span data-journey-prompt-status="' + esc(key) + '" role="status" aria-live="polite" style="margin-left:10px"></span>' +
+        '</details>';
+    }).join("") + '</div>' : '') +
+    '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#39342d)">' +
+    '<button class="tool-btn" type="button" data-nav="hub-prompts">Abrir Mapa Mestre da Biblioteca ↗</button>' +
+    '</div></section>';
 }
-
 
 export function bindPhasePromptAccess() {
   const root = document.getElementById("content");
   if (!root || root.dataset.phasePromptAccessBound === "1") return;
   root.dataset.phasePromptAccessBound = "1";
-  root.addEventListener("click", async event => {
-    const openPrompt = event.target.closest("[data-open-journey-prompt]");
-    if (openPrompt) {
-      const capabilityId = openPrompt.dataset.openJourneyPrompt;
-      if (!CAPABILITIES.some(c => c.id === capabilityId)) return;
-      const url = new URL(window.location.href);
-      url.searchParams.set("capability", capabilityId);
-      url.searchParams.set("open", "build");
-      history.replaceState({}, "", url.pathname + url.search + url.hash);
-      await navigate("hub-prompts");
-      return;
-    }
-    const openSpecialized = event.target.closest("[data-open-specialized-prompt]");
-    if (openSpecialized) {
-      const item = SPECIALIZED_PROMPTS.find(x => x.id === openSpecialized.dataset.openSpecializedPrompt);
-      const capability = item && (item.capabilityIds || []).map(id => CAPABILITIES.find(c => c.id === id)).find(Boolean);
-      if (capability) {
-        const url = new URL(window.location.href);
-        url.searchParams.set("capability", capability.id);
-        url.searchParams.set("open", "build");
-        history.replaceState({}, "", url.pathname + url.search + url.hash);
-        await navigate("hub-prompts");
-      } else {
-        const url = new URL(window.location.href);
-        url.searchParams.set("specialized", item?.id || openSpecialized.dataset.openSpecializedPrompt);
-        url.searchParams.set("open", "build");
-        history.replaceState({}, "", url.pathname + url.search + url.hash);
-        await navigate("hub-prompts");
-      }
-      return;
-    }
+  root.addEventListener("click", event => {
     const button = event.target.closest("[data-copy-journey-prompt]");
     if (!button) return;
     const id = button.dataset.copyJourneyPrompt;
