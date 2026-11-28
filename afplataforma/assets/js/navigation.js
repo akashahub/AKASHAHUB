@@ -74,8 +74,7 @@ export function buildNav() {
       if (i.sep) {
         return `<div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding:14px 12px 8px">${esc(i.label)}</div>`;
       }
-      const phaseNumber = /^fase([1-5])$/.exec(i.id)?.[1];
-      return `<a class="nav-item${phaseNumber ? " nav-phase nav-phase-" + phaseNumber : ""}${isActive(i.id) ? " active" : ""}" href="#" data-view="${i.id}"><span class="ico">${i.ico}</span>${esc(i.label)}</a>`;
+      return `<a class="nav-item${isActive(i.id) ? " active" : ""}" href="#" data-view="${i.id}"><span class="ico">${i.ico}</span>${esc(i.label)}</a>`;
     })
     .join("");
 
