@@ -657,9 +657,19 @@ export function bindMasterPromptMap() {
   // diretamente na mesma tela acionada por "Construir prompt".
   const deepLink = new URLSearchParams(window.location.search);
   const requestedCapability = deepLink.get("capability");
+  const requestedSpecialized = deepLink.get("specialized");
   if (requestedCapability && CAPABILITIES.some(c => c.id === requestedCapability)) {
     showTab("capabilities");
     panel.innerHTML = renderPromptDetail(requestedCapability);
+    deepLink.delete("capability");
+    deepLink.delete("specialized");
+    deepLink.delete("open");
+    const cleanQuery = deepLink.toString();
+    history.replaceState({}, "", window.location.pathname + (cleanQuery ? "?" + cleanQuery : "") + window.location.hash);
+  } else if (requestedSpecialized && SPECIALIZED_PROMPTS.some(item => item.id === requestedSpecialized)) {
+    showTab("specialized");
+    panel.innerHTML = renderSpecializedDetail(requestedSpecialized);
+    deepLink.delete("specialized");
     deepLink.delete("capability");
     deepLink.delete("open");
     const cleanQuery = deepLink.toString();
@@ -750,6 +760,10 @@ export function bindPhasePromptAccess() {
         history.replaceState({}, "", url.pathname + url.search + url.hash);
         await navigate("hub-prompts");
       } else {
+        const url = new URL(window.location.href);
+        url.searchParams.set("specialized", item?.id || openSpecialized.dataset.openSpecializedPrompt);
+        url.searchParams.set("open", "build");
+        history.replaceState({}, "", url.pathname + url.search + url.hash);
         await navigate("hub-prompts");
       }
       return;
