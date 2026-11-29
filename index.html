@@ -203,7 +203,6 @@ footer{background:#f4f4f4;border-top:1px solid #e5e5e5;padding:30px 0 42px}
 /* Experiência cristalina e vitrines recolhíveis da homepage */
 .hero{isolation:isolate}
 .hero .wrap{position:relative;z-index:2}
-.hero-crystal-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.76;background:radial-gradient(ellipse at 78% 42%,rgba(151,112,198,.13),transparent 42%)}
 .portfolio-launch{padding:0 0 0;background:#f7f7f7}
 .hub-toggle{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:82px;padding:19px 23px;border:1px solid rgba(110,82,145,.32);background:linear-gradient(110deg,#fff 0%,#f8f5fb 58%,#fff 100%);color:#17131d;text-align:left;cursor:pointer;overflow:hidden;transition:border-color .25s,box-shadow .25s,transform .25s}
 .hub-toggle:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,rgba(172,139,212,.13) 50%,transparent 75%);transform:translateX(-110%);transition:transform .75s ease}
@@ -232,7 +231,6 @@ footer{background:#f4f4f4;border-top:1px solid #e5e5e5;padding:30px 0 42px}
 .legacy-library.is-open .legacy-reveal{max-height:2200px;opacity:1;transform:none;margin-top:28px}
 .legacy-library.is-open .legacy-head{margin-bottom:30px}
 @media(max-width:650px){
- .hero-crystal-canvas{opacity:.48}
  .legacy-library{padding:14px 0}
  .legacy-library.is-open{padding:54px 0 60px}
  .hub-toggle{min-height:76px;padding:16px}
@@ -329,8 +327,7 @@ footer{background:#f4f4f4;border-top:1px solid #e5e5e5;padding:30px 0 42px}
 </div>
 <main>
 <section class="hero">
- <canvas class="hero-crystal-canvas" id="akasha-home-crystal" aria-hidden="true"></canvas>
- <div class="wrap">
+  <div class="wrap">
   <div class="crumb"><a href="/">AKASHA HUB</a> / PORTFÓLIO / SOLUÇÕES DIGITAIS</div>
   <div class="eyebrow">Estratégia · Tecnologia · Negócios</div>
   <h1>Soluções digitais<br><span>para negócios reais.</span></h1>
@@ -872,7 +869,6 @@ footer{background:#f4f4f4;border-top:1px solid #e5e5e5;padding:30px 0 42px}
 })();
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
  const books=document.getElementById('biblioteca-legado');
@@ -901,102 +897,6 @@ footer{background:#f4f4f4;border-top:1px solid #e5e5e5;padding:30px 0 42px}
   books.addEventListener('pointerleave',()=>setBooks(false));
   books.addEventListener('focusin',()=>setBooks(true));
   books.addEventListener('focusout',event=>{if(!books.contains(event.relatedTarget))setBooks(false)});
- }
-})();
-(()=>{
- const canvas=document.getElementById('akasha-home-crystal');
- if(!canvas||!window.THREE)return;
- try{
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(42,1,.1,100);
-  camera.position.set(0,0,5.2);
-  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-  renderer.setClearColor(0xffffff,0);
-  if(THREE.ACESFilmicToneMapping!==undefined){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;}
-  scene.add(new THREE.AmbientLight(0xffffff,.8));
-  const key=new THREE.PointLight(0xd9c4ff,2.1,20);key.position.set(2.8,2.5,4);scene.add(key);
-  const rim=new THREE.PointLight(0x8060b0,2.4,20);rim.position.set(-3,-1,2);scene.add(rim);
-  const crystalGroup=new THREE.Group();scene.add(crystalGroup);
-  // Tres volumes concentricos: vidro externo, cristal facetado e nucleo.
-  const glassGeometry=new THREE.IcosahedronGeometry(1.52,3);
-  const glassMaterial=new THREE.MeshPhysicalMaterial({color:0xd9c8f3,metalness:.02,roughness:.055,clearcoat:1,clearcoatRoughness:.035,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false});
-  const glassShell=new THREE.Mesh(glassGeometry,glassMaterial);crystalGroup.add(glassShell);
-  const facetGeometry=new THREE.IcosahedronGeometry(1.31,1);
-  const facetMaterial=new THREE.MeshPhysicalMaterial({color:0x9b75c7,metalness:.12,roughness:.16,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.34,flatShading:true,side:THREE.DoubleSide,depthWrite:false});
-  const facetShell=new THREE.Mesh(facetGeometry,facetMaterial);crystalGroup.add(facetShell);
-  const geometry=new THREE.IcosahedronGeometry(1.08,2);
-  const material=new THREE.MeshPhysicalMaterial({color:0x9a78c5,metalness:.16,roughness:.2,clearcoat:.95,clearcoatRoughness:.1,transparent:true,opacity:.78,flatShading:true});
-  const crystal=new THREE.Mesh(geometry,material);crystalGroup.add(crystal);
-  const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry,10),new THREE.LineBasicMaterial({color:0xe2d2ff,transparent:true,opacity:.68}));
-  crystal.add(edges);
-  const facetEdges=new THREE.LineSegments(new THREE.EdgesGeometry(facetGeometry,8),new THREE.LineBasicMaterial({color:0xf0e7ff,transparent:true,opacity:.3}));
-  facetShell.add(facetEdges);
-  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.52,1),new THREE.MeshPhongMaterial({color:0x7954a8,emissive:0x28133f,specular:0xe6d8ff,shininess:100,transparent:true,opacity:.48,depthWrite:false,flatShading:true}));
-  core.rotation.set(.3,.7,.15);crystalGroup.add(core);
-  // Emblema 3D inspirado diretamente na assinatura circular da marca AKASHA HUB.
-  const sigil=new THREE.Group();crystalGroup.add(sigil);
-  const goldMetal=new THREE.MeshStandardMaterial({color:0xc6a14a,metalness:.88,roughness:.17,emissive:0x4b3510,emissiveIntensity:.34});
-  const goldLight=new THREE.MeshBasicMaterial({color:0xf0d58b,transparent:true,opacity:.72});
-  const sigilRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.038,18,128),goldMetal);
-  sigil.add(sigilRing);
-  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.65,.012,10,128),goldLight);
-  sigil.add(innerRing);
-  // Dois orbitais inclinados reproduzem o desenho do símbolo sem virar um simples planeta.
-  const orbitA=new THREE.Mesh(new THREE.TorusGeometry(.9,.012,8,128),new THREE.MeshBasicMaterial({color:0xd9c08a,transparent:true,opacity:.58}));
-  orbitA.rotation.set(.62,.18,.28);sigil.add(orbitA);
-  const orbitB=new THREE.Mesh(new THREE.TorusGeometry(.9,.009,8,128),new THREE.MeshBasicMaterial({color:0xb99add,transparent:true,opacity:.52}));
-  orbitB.rotation.set(-.58,.42,-.24);sigil.add(orbitB);
-  const axis=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,1.95,12),new THREE.MeshBasicMaterial({color:0xe8d39a,transparent:true,opacity:.62}));
-  axis.rotation.z=Math.PI/2;sigil.add(axis);
-  const originPoint=new THREE.Mesh(new THREE.SphereGeometry(.17,40,32),new THREE.MeshPhysicalMaterial({color:0xe4c477,metalness:.72,roughness:.1,clearcoat:1,emissive:0x5b3b0b,emissiveIntensity:.32}));
-  sigil.add(originPoint);
-  const originHalo=new THREE.Mesh(new THREE.SphereGeometry(.29,32,24),new THREE.MeshBasicMaterial({color:0xc6a14a,transparent:true,opacity:.075,side:THREE.BackSide,depthWrite:false}));
-  sigil.add(originHalo);
-  const count=520,positions=new Float32Array(count*3);
-  for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*8;positions[i*3+1]=(Math.random()-.5)*5;positions[i*3+2]=(Math.random()-.5)*4;}
-  const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
-  const points=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xb99add,size:.018,transparent:true,opacity:.48,depthWrite:false}));
-  scene.add(points);
-  let width=0,height=0,frame=0,active=true,targetX=0,targetY=0,currentX=0,currentY=0;
-  const resize=()=>{
-   const rect=canvas.getBoundingClientRect();width=Math.max(1,rect.width);height=Math.max(1,rect.height);
-   renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
-   const mobile=width<650;crystalGroup.position.set(mobile?.95:1.8,mobile?-.1:0,0);crystalGroup.scale.setScalar(mobile?.82:1.08);
-  };
-  resize();window.addEventListener('resize',resize,{passive:true});
-  canvas.addEventListener('pointermove',event=>{const r=canvas.getBoundingClientRect();targetY=((event.clientX-r.left)/r.width-.5)*.34;targetX=((event.clientY-r.top)/r.height-.5)*.22;},{passive:true});
-  canvas.addEventListener('pointerleave',()=>{targetX=0;targetY=0;},{passive:true});
-  if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{active=entries[0].isIntersecting;if(active&&!frame)animate();});observer.observe(canvas);}
-  function animate(){
-   if(!active||reduced){renderer.render(scene,camera);frame=0;return;}
-   frame=requestAnimationFrame(animate);
-   currentX+=(targetX-currentX)*.035;currentY+=(targetY-currentY)*.035;
-   const t=performance.now()*.00022;
-   const turn=Math.floor(t/(Math.PI*2));
-   const cycle=(t%(Math.PI*2))/(Math.PI*2);
-   const crystallize=cycle<.16?Math.sin((cycle/.16)*Math.PI):0;
-   crystal.rotation.y=t+currentX;crystal.rotation.x=.22+currentY;
-   glassShell.rotation.y=-t*.72+turn*.12;glassShell.rotation.x=.12+currentY*.45;
-   facetShell.rotation.y=t*1.13+turn*.2;facetShell.rotation.x=-.18+currentX*.55;
-   core.rotation.y=-t*.7;core.rotation.x=.3+Math.sin(t*.35)*.08;
-   sigil.rotation.y=-t*.58+currentX*.35;sigil.rotation.x=.12+currentY*.35;
-   orbitA.rotation.y=t*.22;orbitB.rotation.x=-.58+Math.sin(t*.28)*.08;orbitB.rotation.z=-.24+t*.12;
-   sigilRing.material.emissiveIntensity=.24+crystallize*.5;
-   originPoint.scale.setScalar(1+crystallize*.12);
-   originHalo.scale.setScalar(1+crystallize*.22);
-   // A cada volta completa, as facetas ganham brilho e definicao por um breve instante.
-   material.roughness=.2-crystallize*.075;material.opacity=.78+crystallize*.12;
-   facetMaterial.roughness=.16-crystallize*.055;facetMaterial.opacity=.34+crystallize*.12;
-   glassMaterial.opacity=.2+crystallize*.08;
-   edges.material.opacity=.68+crystallize*.22;facetEdges.material.opacity=.3+crystallize*.35;
-   points.rotation.y=t*.16;
-   renderer.render(scene,camera);
-  }
-  if(reduced)renderer.render(scene,camera);else animate();
- }catch(error){
-  canvas.style.background='radial-gradient(ellipse at 78% 42%,rgba(151,112,198,.18),transparent 45%)';
  }
 })();
 </script>
