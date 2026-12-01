@@ -43,7 +43,7 @@ export function suggestedCapabilityPrice(deptId, group, name) {
   return Math.max(400,Math.round(value/100)*100);
 }
 export function normalizeSalesText(value) {
-  return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("pt-BR");
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
 }
 
 export const PROBLEM_MAP=[
