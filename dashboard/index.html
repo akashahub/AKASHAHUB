@@ -778,7 +778,7 @@ function initMentorPageSearch() {
   const results = document.getElementById('mentorSearchResults');
   let pages = [];
   let indexPromise = null;
-  const normalize = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const safe = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function loadIndex() {
     if (indexPromise) return indexPromise;
@@ -788,8 +788,8 @@ function initMentorPageSearch() {
       const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
       if (xml.querySelector('parsererror')) throw new Error('O sitemap está em formato inválido.');
       pages = [...xml.querySelectorAll('loc')].map(node => node.textContent.trim())
-        .filter(url => { try { const parsed = new URL(url); return parsed.origin === location.origin && !/\\.(?:xml|pdf|png|jpe?g|webp|svg|zip|mp4)$/i.test(parsed.pathname); } catch { return false; } })
-        .map(url => ({ url, path: new URL(url).pathname, title: decodeURIComponent(new URL(url).pathname.replace(/\\/+$/,'').split('/').pop() || 'Página inicial').replace(/[-_]+/g,' ') }));
+        .filter(url => { try { const parsed = new URL(url); return parsed.origin === location.origin && !/\.(?:xml|pdf|png|jpe?g|webp|svg|zip|mp4)$/i.test(parsed.pathname); } catch { return false; } })
+        .map(url => ({ url, path: new URL(url).pathname, title: decodeURIComponent(new URL(url).pathname.replace(/\/+$/,'').split('/').pop() || 'Página inicial').replace(/[-_]+/g,' ') }));
       if (!pages.length) throw new Error('Nenhuma página foi encontrada no sitemap.');
       status.textContent = pages.length + ' páginas publicadas no índice. Digite uma palavra para pesquisar.';
       return pages;
