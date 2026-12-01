@@ -788,16 +788,16 @@ function initMentorPageSearch() {
       const tree = await response.json();
       if (!Array.isArray(tree.tree)) throw new Error('O GitHub não retornou a lista de arquivos.');
       const htmlFiles = tree.tree.filter(item =>
-        item.type === 'blob' && /\\.html?$/i.test(item.path) &&
-        !/(^|\\/)(?:\\.git|\\.github|node_modules|vendor|dist|build|coverage)(?:\\/|$)/i.test(item.path)
+        item.type === 'blob' && /\.html?$/i.test(item.path) &&
+        !/(^|\/)(?:\.git|\.github|node_modules|vendor|dist|build|coverage)(?:\/|$)/i.test(item.path)
       );
       pages = htmlFiles.map(item => {
         const file = item.path;
-        const route = /(^|\\/)index\\.html?$/i.test(file)
-          ? '/' + file.replace(/(^|\\/)index\\.html?$/i, '').replace(/^\\/+|\\/+$/g,'') + (file.includes('/') ? '/' : '')
+        const route = /(^|\/)index\.html?$/i.test(file)
+          ? '/' + file.replace(/(^|\/)index\.html?$/i, '').replace(/^\/+|\/+$/g,'') + (file.includes('/') ? '/' : '')
           : '/' + file;
-        const cleanRoute = route.replace(/\\/+/g,'/');
-        const leaf = file.split('/').pop().replace(/\\.html?$/i,'').replace(/[-_]+/g,' ');
+        const cleanRoute = route.replace(/\/+/g,'/');
+        const leaf = file.split('/').pop().replace(/\.html?$/i,'').replace(/[-_]+/g,' ');
         return { url: new URL(cleanRoute.split('/').map((part,i)=>i===0?'':encodeURIComponent(part)).join('/'), location.origin).href, path: cleanRoute, title: leaf || 'Página inicial', repoPath:file };
       });
       if (!pages.length) throw new Error('Nenhum arquivo HTML foi encontrado no repositório.');
