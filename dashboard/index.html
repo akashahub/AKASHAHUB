@@ -63,6 +63,25 @@ main{max-width:660px;margin:0 auto;padding:96px 20px 120px;position:relative;z-i
 @media(max-width:520px){.profile-hub{align-items:flex-start;flex-wrap:wrap}.profile-hub-link{margin-left:64px}}
 
 
+/* ── BUSCADOR EXCLUSIVO DO MENTOR ── */
+.mentor-search{display:none;margin:0 0 24px;padding:20px;background:linear-gradient(135deg,rgba(201,162,39,.09),rgba(120,80,200,.035));border:1px solid var(--gold-border);border-radius:3px}
+.mentor-search.visible{display:block;animation:fadeUp .5s ease both}
+.mentor-search-kicker{font-size:.5rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+.mentor-search h3{font:500 1.35rem 'Cormorant Garamond',serif;letter-spacing:1px;margin-bottom:5px}
+.mentor-search p{font-size:.58rem;line-height:1.6;color:var(--muted);margin-bottom:13px}
+.mentor-search-field{display:flex;gap:8px}
+.mentor-search-field input{flex:1;min-width:0;padding:13px 14px;background:#fffdf8;border:1px solid var(--gold-border);border-radius:2px;color:var(--white);font:inherit;font-size:.72rem;outline:none}
+.mentor-search-field input:focus{border-color:var(--gold)}
+.mentor-search-field button{padding:0 16px;background:var(--gold-light);border:1px solid var(--gold-light);color:#fff;font:inherit;font-size:.58rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:2px}
+.mentor-search-status{font-size:.56rem;color:var(--muted);margin-top:11px;line-height:1.6}
+.mentor-search-results{display:grid;gap:7px;margin-top:10px}
+.mentor-search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;background:rgba(255,253,248,.85);border:1px solid rgba(154,116,32,.16);text-decoration:none;color:var(--white);transition:border-color .2s,transform .2s}
+.mentor-search-result:hover{border-color:var(--gold);transform:translateX(3px)}
+.mentor-search-result strong{display:block;font:500 .95rem 'Cormorant Garamond',serif}
+.mentor-search-result small{display:block;margin-top:3px;color:var(--muted);font-size:.5rem;overflow-wrap:anywhere}
+.mentor-search-result span{color:var(--gold);font-size:.8rem}
+@media(max-width:520px){.mentor-search{padding:15px}.mentor-search-field{flex-direction:column}.mentor-search-field button{padding:12px}}
+
 /* ── SECTION LABEL ── */
 .sec{display:flex;align-items:center;gap:14px;margin:28px 0 12px;opacity:0;animation:fadeUp .6s ease forwards;}
 .sec span{font-size:.55rem;letter-spacing:5px;text-transform:uppercase;color:var(--gold);opacity:.5;white-space:nowrap;}
@@ -534,6 +553,18 @@ footer{margin-top:52px;text-align:center;padding:18px 0;border-top:1px solid rgb
     <h2>Olá, <span id="userName">…</span></h2>
   </div>
 
+  <section class="mentor-search" id="mentorPageSearch" aria-label="Busca de páginas do Akasha Hub">
+    <p class="mentor-search-kicker">Ferramenta privada do mentor</p>
+    <h3>Encontrar qualquer página</h3>
+    <p>Pesquise por palavra, assunto ou nome de uma ferramenta. Os resultados vêm das páginas publicadas no sitemap do Akasha Hub.</p>
+    <form class="mentor-search-field" id="mentorSearchForm">
+      <input id="mentorSearchInput" type="search" autocomplete="off" placeholder="Ex.: essência, propostas, teleprompt, empresas…" aria-label="Pesquisar páginas do Akasha Hub">
+      <button type="submit">Pesquisar</button>
+    </form>
+    <div class="mentor-search-status" id="mentorSearchStatus" aria-live="polite">Carregando o índice de páginas…</div>
+    <div class="mentor-search-results" id="mentorSearchResults"></div>
+  </section>
+
   <section class="profile-hub" aria-label="Resumo do perfil">
     <div class="profile-hub-avatar" id="profileHubAvatar" aria-hidden="true">?</div>
     <div class="profile-hub-info">
@@ -627,6 +658,7 @@ import { getFirestore, doc, getDoc, collection,
 
 /* ── CONFIG ── */
 const ADMIN_UID = "1GO7dRdFUFg2NwYwzOwjvtWfpAS2";
+const MENTOR_EMAIL = "yanfili.simon@gmail.com";
 
 const app  = initializeApp({
   apiKey:            "AIzaSyAQXJDGfsd7RgcYKm9wfuh6nOth7dWo-v4",
@@ -738,11 +770,86 @@ window.fecharModalVideo = function() {
   document.body.style.overflow = '';
 };
 
+/* ── BUSCA DE PÁGINAS PUBLICADAS · MENTOR ── */
+function initMentorPageSearch() {
+  const form = document.getElementById('mentorSearchForm');
+  const input = document.getElementById('mentorSearchInput');
+  const status = document.getElementById('mentorSearchStatus');
+  const results = document.getElementById('mentorSearchResults');
+  let pages = [];
+  let indexPromise = null;
+  const normalize = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  const safe = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function loadIndex() {
+    if (indexPromise) return indexPromise;
+    indexPromise = (async () => {
+      const response = await fetch('/sitemap.xml', { cache:'no-cache' });
+      if (!response.ok) throw new Error('Não foi possível acessar o sitemap público.');
+      const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
+      if (xml.querySelector('parsererror')) throw new Error('O sitemap está em formato inválido.');
+      pages = [...xml.querySelectorAll('loc')].map(node => node.textContent.trim())
+        .filter(url => { try { const parsed = new URL(url); return parsed.origin === location.origin && !/\\.(?:xml|pdf|png|jpe?g|webp|svg|zip|mp4)$/i.test(parsed.pathname); } catch { return false; } })
+        .map(url => ({ url, path: new URL(url).pathname, title: decodeURIComponent(new URL(url).pathname.replace(/\\/+$/,'').split('/').pop() || 'Página inicial').replace(/[-_]+/g,' ') }));
+      if (!pages.length) throw new Error('Nenhuma página foi encontrada no sitemap.');
+      status.textContent = pages.length + ' páginas publicadas no índice. Digite uma palavra para pesquisar.';
+      return pages;
+    })().catch(error => { indexPromise = null; throw error; });
+    return indexPromise;
+  }
+  function render(matches) {
+    results.innerHTML = matches.length ? matches.slice(0,40).map(page =>
+      '<a class="mentor-search-result" href="'+safe(page.url)+'"><div><strong>'+safe(page.title)+'</strong><small>'+safe(page.path)+'</small></div><span aria-hidden="true">↗</span></a>'
+    ).join('') : '';
+  }
+  async function search(term) {
+    const query = normalize(term).trim();
+    results.innerHTML = '';
+    if (!query) { status.textContent = 'Digite uma palavra ou assunto para localizar uma página.'; return; }
+    status.textContent = 'Pesquisando nas páginas publicadas…';
+    try {
+      const all = await loadIndex();
+      let matches = all.filter(page => normalize(page.title+' '+page.path).includes(query));
+      if (!matches.length) {
+        const candidates = all.slice(0,180);
+        let cursor = 0;
+        const workers = Array.from({length:8}, async () => {
+          while (cursor < candidates.length) {
+            const page = candidates[cursor++];
+            try {
+              const response = await fetch(page.url, {credentials:'same-origin'});
+              if (!response.ok) continue;
+              const html = await response.text();
+              const doc = new DOMParser().parseFromString(html,'text/html');
+              page.title = (doc.querySelector('title')?.textContent || doc.querySelector('h1')?.textContent || page.title).trim();
+              page.description = doc.querySelector('meta[name="description"]')?.content || '';
+              page.searchText = normalize(page.title+' '+page.description+' '+page.path);
+            } catch {}
+          }
+        });
+        await Promise.all(workers);
+        matches = candidates.filter(page => (page.searchText || normalize(page.title+' '+page.path)).includes(query));
+      }
+      render(matches);
+      status.textContent = matches.length
+        ? matches.length+' resultado(s) encontrado(s). Clique em uma página para abri-la.'
+        : 'Nenhuma correspondência encontrada. Tente outro termo ou parte do endereço.';
+    } catch(error) { status.textContent = error.message || 'Falha ao pesquisar páginas.'; }
+  }
+  form.addEventListener('submit', event => { event.preventDefault(); search(input.value); });
+  input.addEventListener('input', () => { if (!input.value.trim()) { results.innerHTML=''; status.textContent=pages.length ? pages.length+' páginas disponíveis no índice.' : 'Carregando índice…'; } });
+  loadIndex().catch(error => { status.textContent = error.message; });
+}
+
 /* ── AUTH ── */
 onAuthStateChanged(auth, async user => {
   if (!user) { window.location.href = '/login/?next=%2Fdashboard%2F'; return; }
   currentUser = user;
   isAdmin     = user.uid === ADMIN_UID;
+  const isMentor = (user.email || '').trim().toLowerCase() === MENTOR_EMAIL;
+  if (isMentor) {
+    document.getElementById('mentorPageSearch').classList.add('visible');
+    initMentorPageSearch();
+  }
   if (isAdmin) document.getElementById('adminIntelligenceCard').style.display = 'flex';
   startAkashaTracking(user);
 
