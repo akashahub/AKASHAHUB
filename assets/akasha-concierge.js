@@ -142,7 +142,7 @@
   function optionalInput(prompt,placeholder,key){
     bot(prompt,()=>{
       choices(["Escrever uma resposta","Pular esta etapa"],choice=>{
-        if(choice==="Pular esta etapa"){user("Vou deixar para explicar na conversa.");next();}
+        if(choice==="Pular esta etapa"){next();}
         else input(placeholder,key,{multiline:true,max:500});
       });
     });
@@ -200,6 +200,8 @@
       }
       const footer=document.createElement("div");footer.className="ah-problem-footer";
       const count=document.createElement("span");count.textContent=selected.size+" selecionada(s)";
+      const footerActions=document.createElement("div");footerActions.className="ah-problem-actions";
+      const skip=document.createElement("button");skip.type="button";skip.className="ah-skip";skip.textContent="Não sei por onde começar";
       const proceed=document.createElement("button");proceed.type="button";proceed.className="ah-primary";proceed.textContent="Continuar";proceed.disabled=selected.size===0;
       proceed.addEventListener("click",()=>{
         selectedProblems=[...selected];
@@ -214,7 +216,8 @@
         }
         next();
       });
-      footer.append(count,proceed);wrap.append(list,footer);
+      skip.addEventListener("click",()=>{selectedProblems=[];answers.challenge="Ainda não sei por onde começar";captureAnswer("challenge",answers.challenge);wrap.remove();user(answers.challenge);next();});
+      footerActions.append(skip,proceed);footer.append(count,footerActions);wrap.append(list,footer);
       search.addEventListener("input",render);
       render();chat.appendChild(wrap);scroll();
     });
