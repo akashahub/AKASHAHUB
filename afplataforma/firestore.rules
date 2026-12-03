@@ -963,5 +963,60 @@ service cloud.firestore {
         && request.resource.data.reflection.size() <= 3000;
     }
 
+    // DIARIO PESSOAL — acesso exclusivo à conta proprietária.
+    // Não concede acesso a mentores, gestores ou demais usuários autenticados.
+    match /personalDiaryEntries/{entryId} {
+      function isDiaryOwner() {
+        return request.auth != null
+          && request.auth.uid == "1GO7dRdFUFg2NwYwzOwjvtWfpAS2";
+      }
+      allow read, delete: if isDiaryOwner()
+        && resource.data.ownerUid == request.auth.uid;
+      allow create: if isDiaryOwner()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          "ownerUid", "title", "body", "date", "category", "place",
+          "tags", "mediaUrl", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 12000
+        && request.resource.data.date is string
+        && request.resource.data.date.size() == 10
+        && request.resource.data.category in [
+          "diario", "historia", "sonhos", "viagens", "pessoas",
+          "ideias", "financeiro", "memorias"
+        ]
+        && request.resource.data.place is string
+        && request.resource.data.place.size() <= 120
+        && request.resource.data.tags is string
+        && request.resource.data.tags.size() <= 240
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaUrl.size() <= 1000;
+      allow update: if isDiaryOwner()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "title", "body", "date", "category", "place", "tags", "mediaUrl", "updatedAt"
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 12000
+        && request.resource.data.date is string
+        && request.resource.data.date.size() == 10
+        && request.resource.data.category in [
+          "diario", "historia", "sonhos", "viagens", "pessoas",
+          "ideias", "financeiro", "memorias"
+        ]
+        && request.resource.data.place is string
+        && request.resource.data.place.size() <= 120
+        && request.resource.data.tags is string
+        && request.resource.data.tags.size() <= 240
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaUrl.size() <= 1000;
+    }
+
   }
 }
