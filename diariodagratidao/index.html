@@ -84,7 +84,7 @@ function renderAbundance(){
 }
 async function saveAbundanceItem(x,existing){
  const status=$("abstatus"+x.index).value,note=$("abnote"+x.index).value.trim();
- const v={date:localDate(),title:x.name,gratitude:[affirmation(x)],mood:status,moment:"PROJETO ABUNDÂNCIA\\nCATEGORIA: "+x.category+"\\nDESTINO: "+(x.destination||"A definir")+"\\nORÇAMENTO DE REFERÊNCIA: R$ "+Number(x.suggestedPrice||0).toFixed(2)+"\\nID: "+x.index+"\\nPRIORIDADE: "+(x.priority||"A definir"),reflection:note};
+ const v={date:localDate(),title:x.name.slice(0,90),gratitude:[affirmation(x)],mood:status,moment:"PROJETO ABUNDÂNCIA\\nCATEGORIA: "+x.category+"\\nDESTINO: "+(x.destination||"A definir")+"\\nORÇAMENTO DE REFERÊNCIA: R$ "+Number(x.suggestedPrice||0).toFixed(2)+"\\nID: "+x.index+"\\nPRIORIDADE: "+(x.priority||"A definir"),reflection:note};
  try{
   if(existing) await updateDoc(doc(db,"gratitudeEntries",existing.id),Object.assign({},v,{updatedAt:serverTimestamp()}));
   else await addDoc(collection(db,"gratitudeEntries"),Object.assign({},v,{userId:user.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()}));
