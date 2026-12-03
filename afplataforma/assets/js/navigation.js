@@ -66,6 +66,7 @@ export function buildNav() {
     { id: "hub-config", label: "Configurações", ico: "○" }
   );
   if (mentor) items.push({ id: "mentor", label: t(lang, "mentor") || "Gestão do mentor", ico: "★" });
+  if (mentor) items.push({ id: "diario-producao", label: "Diário de produção", ico: "▤" });
 
   const nav = document.getElementById("navMain");
   if (!nav) return;
@@ -134,6 +135,7 @@ export async function navigate(view) {
   const lang = session.lang || "pt-BR";
   const titles = {
     dashboard: t(lang, "dash"),
+    "diario-producao": "Diário de produção",
     "vision-studio": "VISION STUDIO",
     modules: t(lang, "modules"),
     tools: t(lang, "tools"),
