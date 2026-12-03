@@ -82,6 +82,7 @@ import { renderMasterPromptMap, bindMasterPromptMap } from "./biblioteca-prompts
 import { bindPhasePromptAccess } from "./biblioteca-prompts.js?v=20261127-cadastro-v1";
 import { renderVisionStudio, bindVisionStudio } from "./vision-studio.js?v=1";
 import { renderCadastroInteligente, bindCadastroInteligente, maybePromptCadastroInteligente } from "./cadastro-inteligente.js?v=20261127-cadastro-v1";
+import { renderDiarioProducao, bindDiarioProducao } from "./diario-producao.js?v=1";
 // CORPO é carregado sob demanda para que uma falha isolada nessa frente
 // nunca impeça a inicialização do login e das cinco fases principais.
 function renderCorpoLazy(renderer, ...args) {
@@ -385,7 +386,7 @@ function showApp() {
   const params = new URLSearchParams(location.search);
   const quickTool = params.get("quicktool");
   const requestedView = params.get("view");
-  const directViews = ["dashboard", "cadastro-inteligente", "vision-studio", "catalogo-capacidades", "corpo", "audios-pnl", "complementar", "comp:mindzone", "comp:coach"];
+  const directViews = ["dashboard", "cadastro-inteligente", "vision-studio", "catalogo-capacidades", "corpo", "audios-pnl", "complementar", "comp:mindzone", "comp:coach", "diario-producao"];
   const quickTools = ["cashflow", "ideation", "network", "vision", "pitch", "legacy", "execution", "fono"];
   if (directViews.includes(requestedView)) {
     navigate(requestedView);
@@ -764,6 +765,7 @@ function renderEmpresas() {
 
 registerRenderers({
   dashboard: renderLifeOsDashboard,
+  "diario-producao": renderDiarioProducao,
   mentorandos: renderMentorandos,
   "hub-dossie": renderHubDossie,
   "hub-prompts": renderMasterPromptMap,
@@ -843,6 +845,7 @@ registerRenderers({
 onAfterNavigate((view) => {
   onCallNavigate(view === "call");
   if (view === "dashboard") bindLifeOsDashboard();
+  if (view === "diario-producao") bindDiarioProducao();
   if (view === "vision-studio") bindVisionStudio();
   if (view === "profile") bindProfileForm();
   if (view === "cadastro-inteligente") bindCadastroInteligente();
