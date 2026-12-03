@@ -930,5 +930,38 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // DIÁRIO DA GRATIDÃO — cada pessoa acessa exclusivamente os próprios registros.
+    match /gratitudeEntries/{entryId} {
+      allow read, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && request.resource.data.keys().hasOnly([
+          "userId", "date", "title", "gratitude", "mood", "moment",
+          "reflection", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.gratitude is list
+        && request.resource.data.gratitude.size() <= 3
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 90
+        && request.resource.data.moment is string
+        && request.resource.data.moment.size() <= 1800
+        && request.resource.data.reflection is string
+        && request.resource.data.reflection.size() <= 3000;
+      allow update: if request.auth != null
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.date is string
+        && request.resource.data.gratitude is list
+        && request.resource.data.gratitude.size() <= 3
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 90
+        && request.resource.data.moment is string
+        && request.resource.data.moment.size() <= 1800
+        && request.resource.data.reflection is string
+        && request.resource.data.reflection.size() <= 3000;
+    }
+
   }
 }
