@@ -12,10 +12,25 @@ let welcomeShown = false;
 const PERSONAL_FIELDS = [
   ["fullName","Nome completo"],["preferredName","Como prefere ser chamado"],
   ["phone","Telefone / WhatsApp"],["city","Cidade"],["country","País"],
-  ["languages","Idiomas"],["education","Formação e estudos",true],
+  ["languages","Idiomas e nível de domínio",true],["education","Formação e estudos",true],
   ["trajectory","Trajetória pessoal e profissional",true],
   ["competencies","Competências e experiências",true],
-  ["goals","Objetivos pessoais e profissionais",true]
+  ["goals","Objetivos pessoais e profissionais",true],
+  ["professionalHeadline","Título profissional / área de atuação"],
+  ["professionalSummary","Resumo profissional — quem você é, o que entrega e onde gera valor",true],
+  ["workExperience","Histórico de experiências — empresa, cargo, período, responsabilidades e contexto",true],
+  ["achievements","Resultados, entregas e conquistas comprováveis — números quando existirem",true],
+  ["targetRoles","Cargos, funções e áreas em que deseja atuar",true],
+  ["targetSectors","Setores e tipos de organização de interesse",true],
+  ["employmentTypes","Formatos de trabalho desejados — CLT, freelancer, temporário, PJ, contrato, estágio etc."],
+  ["workPreferences","Preferências — presencial, híbrido, remoto, jornada e ambiente",true],
+  ["availability","Disponibilidade de início, horários e períodos",true],
+  ["mobility","Disponibilidade geográfica — cidades, mudança, viagens e atuação internacional",true],
+  ["certifications","Cursos, certificações, licenças e treinamentos",true],
+  ["tools","Ferramentas, softwares, sistemas e tecnologias que domina",true],
+  ["portfolioLinks","LinkedIn, portfólio, site e outros links profissionais",true],
+  ["languagesForWork","Idiomas que consegue utilizar em contexto profissional e nível real",true],
+  ["internationalGoals","Países, mercados ou oportunidades internacionais de interesse",true]
 ];
 
 const BUSINESS_GROUPS = [
@@ -49,8 +64,13 @@ const BUSINESS_GROUPS = [
     ["salesChannels","Canais de venda"]
   ]},
   {id:"expansion",title:"8 · Expansão e oportunidades",fields:[
-    ["targetMarkets","Mercados que deseja alcançar"],["opportunities","Oportunidades identificadas",true],
-    ["partnerships","Parcerias desejadas",true],["constraints","Limites e obstáculos",true]
+    ["targetMarkets","Mercados que deseja alcançar"],["targetCountries","Países e regiões prioritárias"],
+    ["internationalReadiness","Idiomas, capacidade operacional e prontidão para atender outros mercados",true],
+    ["localizationNeeds","Adaptações necessárias — idioma, oferta, comunicação, suporte e operação",true],
+    ["opportunities","Oportunidades identificadas",true],["partnerships","Parcerias desejadas",true],
+    ["distributionChannels","Canais de distribuição, venda e aquisição",true],
+    ["targetCompanies","Empresas, segmentos ou perfis de clientes que deseja alcançar",true],
+    ["constraints","Limites e obstáculos",true]
   ]},
   {id:"legacy",title:"9 · Patrimônio e legado",fields:[
     ["assets","Ativos relevantes (opcional)",true],["governance","Governança e responsabilidades",true],
