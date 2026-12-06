@@ -29,7 +29,6 @@ const PERSONAL_FIELDS = [
   ["certifications","Cursos, certificações, licenças e treinamentos",true],
   ["tools","Ferramentas, softwares, sistemas e tecnologias que domina",true],
   ["portfolioLinks","LinkedIn, portfólio, site e outros links profissionais",true],
-  ["languagesForWork","Idiomas que consegue utilizar em contexto profissional e nível real",true],
   ["internationalGoals","Países, mercados ou oportunidades internacionais de interesse",true]
 ];
 
