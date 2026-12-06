@@ -127,6 +127,9 @@ const SPECIALIZED_PREFIX_DEFAULT = Object.freeze({
 });
 
 const SPECIALIZED_SCOPE_OVERRIDES = Object.freeze({
+  "PRO-01": "personal",
+  "PRO-02": "personal",
+  "PRO-03": "personal",
   "IMG-02": "personal",
   "IMG-03": "personal",
   "IMG-04": "personal",
