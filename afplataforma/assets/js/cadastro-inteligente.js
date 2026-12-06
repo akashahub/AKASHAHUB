@@ -19,6 +19,7 @@ const PERSONAL_FIELDS = [
   ["professionalHeadline","Título profissional / área de atuação"],
   ["professionalSummary","Resumo profissional — quem você é, o que entrega e onde gera valor",true],
   ["workExperience","Histórico de experiências — empresa, cargo, período, responsabilidades e contexto",true],
+  ["experienceMatrix","Matriz de experiências — uma por bloco: vínculo | organização | cargo/função | período | atividades | entregas | resultados comprováveis | ferramentas",true],
   ["achievements","Resultados, entregas e conquistas comprováveis — números quando existirem",true],
   ["targetRoles","Cargos, funções e áreas em que deseja atuar",true],
   ["targetSectors","Setores e tipos de organização de interesse",true],
