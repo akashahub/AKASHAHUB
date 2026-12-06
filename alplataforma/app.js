@@ -235,7 +235,9 @@ const PAGES = {
       <p class="lead">Para empresas, profissionais liberais e empreendedores que desejam alcançar novos clientes, mercados, parceiros, canais e países.</p>
       <div class="grid">
         <a class="card" href="/afplataforma/?view=cadastro-inteligente"><div class="when">Origem · Fase 1</div><h3>Dossiê empresarial</h3><p>Modelo de negócio, setor, oferta, público, diferenciais, equipe, operação, mercados e objetivos.</p></a>
-        <a class="card" href="/afplataforma/"><div class="when">Comercial · Fases 2 e 4</div><h3>Vendas, CRM e SDR</h3><p>Conecte posicionamento, prospecção, qualificação, pipeline, follow-up e relacionamento com clientes.</p></a>
+        <a class="card" href="/afplataforma/crm-inteligente/"><div class="when">Comercial · Relacionamento</div><h3>CRM Inteligente</h3><p>Organize contatos, histórico, etapas e acompanhamento de oportunidades.</p></a>
+        <a class="card" href="/afplataforma/sdr-os/"><div class="when">Comercial · Prospecção</div><h3>SDR OS</h3><p>Estruture pesquisa, qualificação, abordagem, follow-up e agendamento.</p></a>
+        <a class="card" href="/afplataforma/funil-builder/"><div class="when">Comercial · Conversão</div><h3>Funil Builder</h3><p>Desenhe etapas da jornada, pontos de conversão e passagem entre canais.</p></a>
         <a class="card" href="/afplataforma/"><div class="when">Mercados · Expansão</div><h3>Internacionalização</h3><p>Pesquisa de mercados, localização, idiomas, canais, parceiros e preparação para operar em outros países.</p></a>
         <a class="card" href="/afplataforma/catalogo-capacidades.html"><div class="when">Capacidades · Akasha</div><h3>Catálogo de Capacidades</h3><p>Explore competências do ecossistema para estruturar projetos e soluções de expansão.</p></a>
       </div>
