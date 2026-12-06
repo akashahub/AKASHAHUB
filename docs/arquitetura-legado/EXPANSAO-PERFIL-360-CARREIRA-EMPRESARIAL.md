@@ -127,3 +127,11 @@ Regras obrigatórias dos prompts:
 5. Criar trilha empresarial de expansão com ICP, mercados, contas-alvo, CRM/SDR, canais, parceiros, localização e plano de entrada no mercado.
 
 A implementação futura deve ser incremental, preservando os aplicativos, coleções, regras, identificadores e dados existentes.
+
+
+## 9. Complementos incluídos após a primeira revisão
+
+- O Perfil 360° também possui o campo **Matriz de experiências**, com orientação para registrar uma experiência por bloco: vínculo, organização, cargo/função, período, atividades, entregas, resultados comprováveis e ferramentas.
+- A trilha profissional inclui modelos de currículo (Europass e Canva) e plataformas de freelancing e serviços (Workana, 99Freelas, GetNinjas, Upwork e Fiverr), além dos portais de vagas.
+- A trilha empresarial aponta diretamente para CRM Inteligente, SDR OS e Funil Builder, além do cadastro empresarial e Catálogo de Capacidades.
+- Os prompts PRO-01, PRO-02 e PRO-03 foram classificados como contexto pessoal, vinculados às capacidades 0101-C02, C05, C07, C10 e C11 conforme sua finalidade, e receberam método próprio para carreira e recolocação.
