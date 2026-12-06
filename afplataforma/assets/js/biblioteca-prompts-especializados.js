@@ -2,6 +2,9 @@
 import { getSpecializedContextScope, contextScopeInstruction } from "./biblioteca-contexto-data.js?v=context-scope-20261127-1";
 // Camada estática: não grava dados, não chama APIs e não altera aplicativos existentes.
 const SPECIALIZED_PROMPT_ROWS = [
+["PRO-01","Carreira e Recolocação","Currículo Estratégico por Vaga","Transformar o Perfil 360° e a matriz de experiências em um currículo específico para uma vaga real, preservando fatos, resultados comprováveis e a voz profissional da pessoa.","AE,EX","currículo, vaga, carreira, experiência, recolocação, candidatura"],
+["PRO-02","Carreira e Recolocação","Matriz de Experiências e Competências","Organizar experiências formais, freelances, projetos, voluntariado e atividades transferíveis em uma matriz reutilizável para diferentes cargos e setores.","AE,EX","matriz de experiências, competências, histórico profissional, currículo"],
+["PRO-03","Carreira e Recolocação","Apresentação Profissional Internacional","Adaptar perfil, currículo e apresentação profissional a país, idioma, setor e convenções locais, sem inventar fluência, autorização de trabalho ou qualificações.","AE,EX","internacional, currículo em inglês, candidatura internacional, LinkedIn"],
 ["IMG-01","Imagem e Fotografia","Photo Enhancement Pro","Melhorar luz, nitidez, contraste, cores e resolução sem criar detalhes falsos.","ID","foto, imagem, nitidez, resolução"],
 ["IMG-02","Imagem e Fotografia","Restauração Fotográfica Realista","Recuperar fotografias antigas, riscadas, desbotadas ou danificadas preservando sua aparência documental.","ID","foto antiga, restauração, danos"],
 ["IMG-03","Imagem e Fotografia","Preservação de Identidade Facial","Editar uma fotografia sem alterar identidade, formato do rosto, idade aparente ou traços individuais.","ID","rosto, identidade, retrato"],
