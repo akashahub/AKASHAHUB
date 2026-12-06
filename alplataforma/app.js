@@ -193,13 +193,46 @@ const PAGES = {
   },
   expansao(){
     return `${shell("expansao")}<main>
-      <p class="kicker">Meses 7–10 · Operação</p>
+      <p class="kicker">Meses 7–10 · Expansão e acesso a oportunidades</p>
       <h1>Expansão.</h1>
-      <p class="lead">Uma etapa que se repete. Entrada, o que acontece, saída. Se a saída for “eu explico”, ainda não é etapa.</p>
+      <p class="lead">A essência já registrada se transforma em oportunidades concretas. Esta fase conecta identidade, capacidades, experiência e direção a novos mercados — para pessoas e empresas. O cadastro de origem fica na Fase 1 e pode ser atualizado a qualquer momento.</p>
+      <div class="note"><strong>Uma origem, múltiplas aplicações.</strong><br>Não é necessário preencher tudo novamente. Atualize o Perfil 360° e utilize os dados autorizados como base para currículos, apresentações, candidaturas, propostas e planos de expansão.</div>
+      <h2>01 · Expansão profissional</h2>
+      <p class="lead">Emprego, recolocação, renda extra, projetos freelancer, contratos, trabalho remoto ou oportunidades internacionais.</p>
+      <div class="grid">
+        <a class="card" href="/afplataforma/?view=cadastro-inteligente"><div class="when">Origem · Fase 1</div><h3>Meu Perfil 360°</h3><p>Revise trajetória, experiências, competências, formação, idiomas, disponibilidade, mobilidade e objetivos profissionais.</p></a>
+        <a class="card" href="/afplataforma/"><div class="when">Inteligência · Biblioteca</div><h3>Currículo por vaga</h3><p>Abra a Biblioteca de Prompts e utilize a receita Currículo Estratégico por Vaga com seu perfil como contexto.</p></a>
+        <a class="card" href="/afplataforma/essencia/"><div class="when">Base · Essência</div><h3>Dossiê de Essência</h3><p>Releia sua história, valores, posicionamento e direção para manter coerência com as oportunidades escolhidas.</p></a>
+      </div>
+      <h2>Biblioteca de oportunidades</h2>
+      <p class="lead">Acesse plataformas externas. Vagas, cadastros e candidaturas são administrados por cada serviço.</p>
+      <div class="grid">
+        <a class="card" href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener noreferrer"><div class="when">Carreira</div><h3>LinkedIn Jobs</h3><p>Vagas, networking e posicionamento profissional.</p></a>
+        <a class="card" href="https://www.gupy.io/" target="_blank" rel="noopener noreferrer"><div class="when">Brasil</div><h3>Gupy</h3><p>Recrutamento e seleção em empresas brasileiras.</p></a>
+        <a class="card" href="https://br.indeed.com/" target="_blank" rel="noopener noreferrer"><div class="when">Brasil</div><h3>Indeed Brasil</h3><p>Busca ampla por vagas e oportunidades.</p></a>
+        <a class="card" href="https://www.infojobs.com.br/" target="_blank" rel="noopener noreferrer"><div class="when">Brasil</div><h3>InfoJobs</h3><p>Vagas, cadastro profissional e candidaturas.</p></a>
+        <a class="card" href="https://www.catho.com.br/" target="_blank" rel="noopener noreferrer"><div class="when">Brasil</div><h3>Catho</h3><p>Oportunidades e serviços de carreira.</p></a>
+        <a class="card" href="https://www.glassdoor.com.br/" target="_blank" rel="noopener noreferrer"><div class="when">Pesquisa</div><h3>Glassdoor</h3><p>Vagas e pesquisa sobre empresas.</p></a>
+        <a class="card" href="https://eures.europa.eu/" target="_blank" rel="noopener noreferrer"><div class="when">Europa</div><h3>EURES</h3><p>Mobilidade profissional e oportunidades na União Europeia.</p></a>
+        <a class="card" href="https://www.indeed.com/worldwide" target="_blank" rel="noopener noreferrer"><div class="when">Internacional</div><h3>Indeed Worldwide</h3><p>Busca de oportunidades em diferentes países.</p></a>
+        <a class="card" href="https://wellfound.com/jobs" target="_blank" rel="noopener noreferrer"><div class="when">Startups</div><h3>Wellfound</h3><p>Startups e oportunidades em tecnologia.</p></a>
+        <a class="card" href="https://remoteok.com/" target="_blank" rel="noopener noreferrer"><div class="when">Remoto</div><h3>Remote OK</h3><p>Oportunidades remotas internacionais.</p></a>
+      </div>
+      <h2>02 · Expansão empresarial</h2>
+      <p class="lead">Para empresas, profissionais liberais e empreendedores que desejam alcançar novos clientes, mercados, parceiros, canais e países.</p>
+      <div class="grid">
+        <a class="card" href="/afplataforma/?view=cadastro-inteligente"><div class="when">Origem · Fase 1</div><h3>Dossiê empresarial</h3><p>Modelo de negócio, setor, oferta, público, diferenciais, equipe, operação, mercados e objetivos.</p></a>
+        <a class="card" href="/afplataforma/"><div class="when">Comercial · Fases 2 e 4</div><h3>Vendas, CRM e SDR</h3><p>Conecte posicionamento, prospecção, qualificação, pipeline, follow-up e relacionamento com clientes.</p></a>
+        <a class="card" href="/afplataforma/"><div class="when">Mercados · Expansão</div><h3>Internacionalização</h3><p>Pesquisa de mercados, localização, idiomas, canais, parceiros e preparação para operar em outros países.</p></a>
+        <a class="card" href="/afplataforma/catalogo-capacidades.html"><div class="when">Capacidades · Akasha</div><h3>Catálogo de Capacidades</h3><p>Explore competências do ecossistema para estruturar projetos e soluções de expansão.</p></a>
+      </div>
+      <h2>Plano de expansão em execução</h2>
       ${nameField()}
-      ${checklist([["rotina","Rotina de publicação"],["venda","Processo de venda"],["auto","O que pode ser automático"],["gente","O que outra pessoa já consegue fazer"]])}
-      ${area("etapa-entrada","Entrada","O que chega.")}
-      ${area("etapa-saida","Saída","O que fica no papel quando você levanta.")}
+      ${checklist([["perfil","Perfil de origem revisado"],["direcao","Objetivo e mercado prioritário definidos"],["posicionamento","Posicionamento e apresentação ajustados"],["ativos","Currículo, portfólio ou apresentação preparados"],["canais","Canais de oportunidade selecionados"],["prospeccao","Candidaturas ou prospecção iniciadas"],["acompanhamento","Acompanhamento e próximos passos registrados"]])}
+      ${area("expansao-publico","Público, mercado ou tipo de oportunidade prioritária","Descreva quem deseja alcançar e em qual contexto.")}
+      ${area("expansao-plano","Plano de ação e próximos passos","Ações, responsáveis, canais, prazos e critérios de avanço.")}
+      ${area("expansao-resultados","Resultados e aprendizados","Candidaturas, contatos, reuniões, respostas e aprendizados.")}
+      <p class="note">Privacidade: o perfil não é publicado automaticamente. Antes de compartilhar ou enviar qualquer currículo, proposta ou dado, revise o conteúdo e confirme o destinatário.</p>
     </main>`;
   },
   legado(){
