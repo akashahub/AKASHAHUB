@@ -2,9 +2,9 @@
 import { getSpecializedContextScope, contextScopeInstruction } from "./biblioteca-contexto-data.js?v=context-scope-20261127-1";
 // Camada estática: não grava dados, não chama APIs e não altera aplicativos existentes.
 const SPECIALIZED_PROMPT_ROWS = [
-["PRO-01","Carreira e Recolocação","Currículo Estratégico por Vaga","Transformar o Perfil 360° e a matriz de experiências em um currículo específico para uma vaga real, preservando fatos, resultados comprováveis e a voz profissional da pessoa.","AE,EX","currículo, vaga, carreira, experiência, recolocação, candidatura"],
-["PRO-02","Carreira e Recolocação","Matriz de Experiências e Competências","Organizar experiências formais, freelances, projetos, voluntariado e atividades transferíveis em uma matriz reutilizável para diferentes cargos e setores.","AE,EX","matriz de experiências, competências, histórico profissional, currículo"],
-["PRO-03","Carreira e Recolocação","Apresentação Profissional Internacional","Adaptar perfil, currículo e apresentação profissional a país, idioma, setor e convenções locais, sem inventar fluência, autorização de trabalho ou qualificações.","AE,EX","internacional, currículo em inglês, candidatura internacional, LinkedIn"],
+["PRO-01","Carreira e Recolocação","Currículo Estratégico por Vaga","Transformar o Perfil 360° e a matriz de experiências em um currículo específico para uma vaga real, preservando fatos, resultados comprováveis e a voz profissional da pessoa.","EX","currículo, vaga, carreira, experiência, recolocação, candidatura"],
+["PRO-02","Carreira e Recolocação","Matriz de Experiências e Competências","Organizar experiências formais, freelances, projetos, voluntariado e atividades transferíveis em uma matriz reutilizável para diferentes cargos e setores.","EX","matriz de experiências, competências, histórico profissional, currículo"],
+["PRO-03","Carreira e Recolocação","Apresentação Profissional Internacional","Adaptar perfil, currículo e apresentação profissional a país, idioma, setor e convenções locais, sem inventar fluência, autorização de trabalho ou qualificações.","EX","internacional, currículo em inglês, candidatura internacional, LinkedIn"],
 ["IMG-01","Imagem e Fotografia","Photo Enhancement Pro","Melhorar luz, nitidez, contraste, cores e resolução sem criar detalhes falsos.","ID","foto, imagem, nitidez, resolução"],
 ["IMG-02","Imagem e Fotografia","Restauração Fotográfica Realista","Recuperar fotografias antigas, riscadas, desbotadas ou danificadas preservando sua aparência documental.","ID","foto antiga, restauração, danos"],
 ["IMG-03","Imagem e Fotografia","Preservação de Identidade Facial","Editar uma fotografia sem alterar identidade, formato do rosto, idade aparente ou traços individuais.","ID","rosto, identidade, retrato"],
@@ -398,6 +398,12 @@ export const SPECIALIZED_PROMPTS = SPECIALIZED_PROMPT_ROWS.map(([id, category, t
 }));
 
 const CATEGORY_METHODS = {
+  "Carreira e Recolocação": {
+    inputs:["Perfil 360° autorizado e matriz de experiências disponível","Descrição integral da vaga ou objetivo profissional específico","País, idioma, setor, formato de trabalho e nível da posição","Restrições e informações que a pessoa confirmou como verdadeiras"],
+    steps:["Ler a vaga e extrair requisitos obrigatórios, desejáveis, responsabilidades e palavras-chave","Cruzar cada requisito com evidências reais do Perfil 360° e das experiências","Classificar correspondências, competências transferíveis e lacunas sem inventar equivalências","Selecionar experiências e resultados mais relevantes para esta oportunidade","Redigir currículo específico, objetivo e compatível com o mercado e idioma de destino","Revisar datas, títulos, métricas, idiomas, qualificações e consistência factual"],
+    outputs:["Matriz requisito × evidência × lacuna","Currículo direcionado à vaga, com resumo e experiências priorizadas","Versão curta para perfil/candidatura e texto de apresentação quando solicitado","Checklist de revisão e pontos que precisam de confirmação da pessoa"],
+    limits:"Nunca inventar emprego, cargo, datas, formação, certificação, fluência, autorização de trabalho, métricas ou resultados. Não transformar hipótese em experiência comprovada. Não omitir informação material para criar uma impressão enganosa. A pessoa revisa e aprova antes de enviar."
+  },
   "Imagem e Fotografia": {
     inputs:["Imagem original ou referência autorizada","O que deve melhorar e o que precisa permanecer intacto","Uso final, formato, proporção e nível de realismo"],
     steps:["Inspecionar a referência e descrever o estado atual","Separar mudanças permitidas de elementos que não podem mudar","Definir instrução visual objetiva e verificável","Produzir ou orientar a edição em etapas","Comparar resultado com a referência e apontar artefatos"],
