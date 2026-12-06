@@ -204,6 +204,11 @@ const PAGES = {
         <a class="card" href="/afplataforma/"><div class="when">Inteligência · Biblioteca</div><h3>Currículo por vaga</h3><p>Abra a Biblioteca de Prompts e utilize a receita Currículo Estratégico por Vaga com seu perfil como contexto.</p></a>
         <a class="card" href="/afplataforma/essencia/"><div class="when">Base · Essência</div><h3>Dossiê de Essência</h3><p>Releia sua história, valores, posicionamento e direção para manter coerência com as oportunidades escolhidas.</p></a>
       </div>
+      <h2>Ferramentas de currículo e apresentação</h2>
+      <div class="grid">
+        <a class="card" href="https://europa.eu/europass/en/create-europass-cv" target="_blank" rel="noopener noreferrer"><div class="when">Europa</div><h3>Europass CV</h3><p>Modelo europeu para organizar experiências e competências em candidaturas na Europa.</p></a>
+        <a class="card" href="https://www.canva.com/resumes/templates/" target="_blank" rel="noopener noreferrer"><div class="when">Modelos visuais</div><h3>Canva · Currículos</h3><p>Modelos editáveis para apresentação visual; revise legibilidade e compatibilidade com sistemas ATS.</p></a>
+      </div>
       <h2>Biblioteca de oportunidades</h2>
       <p class="lead">Acesse plataformas externas. Vagas, cadastros e candidaturas são administrados por cada serviço.</p>
       <div class="grid">
@@ -217,6 +222,14 @@ const PAGES = {
         <a class="card" href="https://www.indeed.com/worldwide" target="_blank" rel="noopener noreferrer"><div class="when">Internacional</div><h3>Indeed Worldwide</h3><p>Busca de oportunidades em diferentes países.</p></a>
         <a class="card" href="https://wellfound.com/jobs" target="_blank" rel="noopener noreferrer"><div class="when">Startups</div><h3>Wellfound</h3><p>Startups e oportunidades em tecnologia.</p></a>
         <a class="card" href="https://remoteok.com/" target="_blank" rel="noopener noreferrer"><div class="when">Remoto</div><h3>Remote OK</h3><p>Oportunidades remotas internacionais.</p></a>
+      </div>
+      <h2>Projetos, freelancing e renda extra</h2>
+      <div class="grid">
+        <a class="card" href="https://www.workana.com/" target="_blank" rel="noopener noreferrer"><div class="when">Freelance</div><h3>Workana</h3><p>Projetos e serviços independentes em diferentes áreas.</p></a>
+        <a class="card" href="https://www.99freelas.com.br/" target="_blank" rel="noopener noreferrer"><div class="when">Brasil</div><h3>99Freelas</h3><p>Projetos freelancers e contratação de profissionais.</p></a>
+        <a class="card" href="https://www.getninjas.com.br/" target="_blank" rel="noopener noreferrer"><div class="when">Serviços locais</div><h3>GetNinjas</h3><p>Demanda por serviços profissionais e atividades locais.</p></a>
+        <a class="card" href="https://www.upwork.com/" target="_blank" rel="noopener noreferrer"><div class="when">Internacional</div><h3>Upwork</h3><p>Projetos e contratos com clientes de diferentes países.</p></a>
+        <a class="card" href="https://www.fiverr.com/" target="_blank" rel="noopener noreferrer"><div class="when">Serviços digitais</div><h3>Fiverr</h3><p>Apresentação de serviços e contratação por projetos.</p></a>
       </div>
       <h2>02 · Expansão empresarial</h2>
       <p class="lead">Para empresas, profissionais liberais e empreendedores que desejam alcançar novos clientes, mercados, parceiros, canais e países.</p>
