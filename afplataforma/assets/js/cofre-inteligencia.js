@@ -11,7 +11,7 @@ const CATEGORIES = [...new Set([...CATALOG.map(dept => dept.name.replace(/^\d+ �
   "Império Digital","Alinhamento Financeiro","Expansão","Legado",
   "Planejamentos e Projetos","Conhecimentos Gerais"
 ])];
-const STATUSES = ["Rascunho","Em desenvolvimento","Concluído"];
+const STATUSES = ["Aguardando resultado","Rascunho","Em desenvolvimento","Concluído"];
 
 function buildCatalogEntries() {
   return CATALOG.flatMap(dept => {
