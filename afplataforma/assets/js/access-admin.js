@@ -300,7 +300,7 @@ function paintList() {
           <h4>${esc(u.name || u.uid)}</h4>
           <p>${esc(u.email || "sem e-mail")}</p>
           <p class="af-uid">UID ${esc(u.uid)}</p>
-          <p class="af-time">Tentativa: ${esc(fmtWhen(u.attemptedAt))}${u.provider ? " · " + esc(u.provider) : ""}</p>
+          <p class="af-time">Tentativa: ${esc(fmtWhen(u.lastAttemptMs))}${u.provider ? " · " + esc(u.provider) : ""}</p>
         </div>
       </div>
       <div>
