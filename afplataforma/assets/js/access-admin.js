@@ -2,7 +2,7 @@
  * Gestão de acessos AF — interface.
  * Segurança real = Firestore Rules.
  */
-import { session } from "./auth.js?v=legacy-phases-20261208-1";
+import { session } from "./auth.js";
 import { MENTOR_UID, isMentorIdentity } from "../../firebase/firebase-config.js";
 import {
   listenAfAccessBoard,
@@ -24,7 +24,7 @@ import {
   fullAfModules,
   countAfModules,
   afAccessStatus
-} from "../../firebase/firestore.js?v=legacy-phases-20261208-1";
+} from "../../firebase/firestore.js";
 import { MODULES } from "../../data/modules.js";
 import { esc } from "./navigation.js";
 import {
