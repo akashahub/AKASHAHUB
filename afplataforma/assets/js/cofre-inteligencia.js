@@ -5,12 +5,12 @@ import {
   collection, getDocs, addDoc, setDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const CATEGORIES = [
+const CATEGORIES = [...new Set([...CATALOG.map(dept => dept.name.replace(/^\\d+ · /,"")),
   "Essência e Identidade","Trajetória Pessoal e Profissional","Autoconhecimento",
   "Capacidades e Competências","Direcionamento Profissional","Estratégia Empresarial",
   "Império Digital","Alinhamento Financeiro","Expansão","Legado",
   "Planejamentos e Projetos","Conhecimentos Gerais"
-];
+])];
 const STATUSES = ["Rascunho","Em desenvolvimento","Concluído"];
 
 function buildCatalogEntries() {
@@ -92,7 +92,7 @@ export function bindPromptVault(root) {
   const field = (label,key,value,large=false) => `<label class="pv-field ${large?"pv-field-large":""}"><span>${label}</span>${large ? `<textarea data-pv-field="${key}" rows="5">${esc(value||"")}</textarea>` : `<input data-pv-field="${key}" value="${esc(value||"")}">`}</label>`;
   const renderEditor = e => {
     activeDraft = {...blankEntry(),...e};
-    editor.innerHTML = `<div class="pv-editor-head"><div><div class="pv-eyebrow">CADERNO DE INTELIGÊNCIA</div><h3>${e.catalogPlaceholder ? "Preencher resultado da Matriz" : "Editar conhecimento"}</h3><p>${e.catalogPlaceholder ? "Esta ficha já existe no catálogo. Cole o resultado do prompt correspondente para ativar seu registro pessoal." : "As alterações são salvas automaticamente após uma breve pausa."}</p></div><button type="button" class="pv-delete" data-pv-delete title="Excluir registro">Excluir</button></div>
+    editor.innerHTML = `<div class="pv-editor-head"><div><div class="pv-eyebrow">CADERNO DE INTELIGÊNCIA</div><h3>${e.catalogPlaceholder ? "Preencher resultado da Matriz" : "Editar conhecimento"}</h3><p>${e.catalogPlaceholder ? "Esta ficha já existe no catálogo. Cole o resultado do prompt correspondente para ativar seu registro pessoal." : "As alterações são salvas automaticamente após uma breve pausa."}</p></div>${e.catalogPlaceholder ? "" : '<button type="button" class="pv-delete" data-pv-delete title="Excluir registro">Excluir</button>'}</div>
       <div class="pv-editor-grid">${field("Título","title",e.title)}<label class="pv-field"><span>Categoria</span><select data-pv-field="category">${CATEGORIES.map(x=>`<option ${e.category===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
       ${field("Subcategoria","subcategory",e.subcategory)}<label class="pv-field"><span>Status</span><select data-pv-field="status">${STATUSES.map(x=>`<option ${e.status===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
       ${field("Tags (separadas por vírgula)","tagsText",(e.tags||[]).join(", "))}
@@ -147,7 +147,7 @@ export function bindPromptVault(root) {
     saving=false;
   };
   const openEntry = id => {
-    const e=entries.find(x=>x.id===id);if(!e)return;
+    const e=entries.find(x=>x.id===id)||CATALOG_ENTRIES.find(x=>x.id===id);if(!e)return;
     if(saveTimer)clearTimeout(saveTimer);
     activeId=id;renderEditor(e);renderList();
   };
@@ -238,7 +238,9 @@ export function bindPromptVaultCapture(root) {
       const button=modal.querySelector("[data-pv-capture-save]");button.disabled=true;button.textContent="Salvando...";
       try{
         const data={...blankEntry(),title:modal.querySelector("#pvCaptureName").value.trim()||title,category:modal.querySelector("#pvCaptureCategory").value,sourcePromptId:id,sourcePromptTitle:title,sourcePromptType:type,promptText,originalResult:result,notes:modal.querySelector("#pvCaptureNotes").value,status:"Rascunho",ownerUid:uid(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
-        const created=await addDoc(entriesRef(),data);
+        const stableId=type==="capability" ? "cap-"+id : "";
+        const created=stableId ? {id:stableId} : await addDoc(entriesRef(),data);
+        if(stableId) await setDoc(entryRef(stableId),data);
         await addDoc(versionsRef(created.id),{snapshot:{title:data.title,originalResult:data.originalResult,notes:data.notes,discoveries:"",decisions:"",directions:"",actionPlan:""},createdAt:serverTimestamp()});
         modal.remove();
         const status=root.querySelector("#pvCaptureFeedback");if(status)status.textContent="Resultado salvo no Meu Cofre.";
