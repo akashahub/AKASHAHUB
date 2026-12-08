@@ -269,6 +269,15 @@ export async function getAllUsersForAf() {
 export async function grantFullAfAccess(uid) {
   if (!uid) throw new Error("Usuário não encontrado.");
   try {
+    const legacy = await getDoc(doc(db, "legacyAccess", uid));
+    if (!legacy.exists()) {
+      const request = await getDoc(doc(db, "afAccessRequests", uid));
+      const email = normalizeAccessEmail(request.data()?.email);
+      const invite = email ? await getDoc(doc(db, "legacyInvites", email)) : null;
+      if (!invite?.exists() || invite.data()?.active !== true) {
+        throw new Error("Autorize primeiro este e-mail na Gestão de entrada da Arquitetura de Legado.");
+      }
+    }
     const existing = await getDoc(doc(db, "afAccess", uid));
     const payload = {
       approved: true,
