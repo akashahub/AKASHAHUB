@@ -71,7 +71,8 @@ export function bindPromptVault(root) {
   const filtered = () => {
     const q = (root.querySelector("#pvSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
     const cat = root.querySelector("#pvCategory")?.value || "", st = root.querySelector("#pvStatus")?.value || "";
-    const savedIds = new Set(entries.map(e => e.sourcePromptId).filter(Boolean));\n    const catalog = CATALOG_ENTRIES.filter(e => !savedIds.has(e.sourcePromptId));\n    const source = view === "matrix" ? [...entries.filter(e=>e.sourcePromptType==="capability"), ...catalog] : view === "all" ? [...entries, ...catalog] : entries;\n    return source.filter(e => (!cat || e.category === cat) && (!st || e.status === st) &&
+    const savedIds = new Set(entries.map(e => e.sourcePromptId).filter(Boolean));
+    const catalog = CATALOG_ENTRIES.filter(e => !savedIds.has(e.sourcePromptId));\n    const source = view === "matrix" ? [...entries.filter(e=>e.sourcePromptType==="capability"), ...catalog] : view === "all" ? [...entries, ...catalog] : entries;\n    return source.filter(e => (!cat || e.category === cat) && (!st || e.status === st) &&
       (!q || [e.title,e.category,e.subcategory,e.sourcePromptId,e.sourcePromptTitle,e.originalResult,e.notes,e.discoveries,e.decisions,e.directions,e.actionPlan,(e.tags||[]).join(" ")].join(" ").toLocaleLowerCase("pt-BR").includes(q)) &&
       (view !== "notebook" || e.sourcePromptType === "manual") &&
       (view !== "history" || e.sourcePromptId));
@@ -130,7 +131,11 @@ export function bindPromptVault(root) {
       const changed = JSON.stringify({...previous, id:undefined}) !== JSON.stringify({...next, id:undefined});
       if(!changed){say("Tudo salvo.");saving=false;return;}
       const { id: ignoredId, ...payload } = next;
-      if(previous?.catalogPlaceholder){\n        await setDoc(entryRef(activeId), {...payload, ownerUid:uid(), createdAt:serverTimestamp(), updatedAt:serverTimestamp()});\n      } else {\n        await updateDoc(entryRef(activeId), {...payload, updatedAt:serverTimestamp()});\n      }
+      if(previous?.catalogPlaceholder || !previous){
+        await setDoc(entryRef(activeId), {...payload, ownerUid:uid(), createdAt:serverTimestamp(), updatedAt:serverTimestamp()});
+      } else {
+        await updateDoc(entryRef(activeId), {...payload, updatedAt:serverTimestamp()});
+      }
       if((previous?.originalResult||"")!==(next.originalResult||"") || (previous?.notes||"")!==(next.notes||"") || (previous?.discoveries||"")!==(next.discoveries||"") || (previous?.decisions||"")!==(next.decisions||"") || (previous?.directions||"")!==(next.directions||"") || (previous?.actionPlan||"")!==(next.actionPlan||"")) {
         await addDoc(versionsRef(activeId), { snapshot: {title:previous.title, originalResult:previous.originalResult, notes:previous.notes, discoveries:previous.discoveries, decisions:previous.decisions, directions:previous.directions, actionPlan:previous.actionPlan}, createdAt:serverTimestamp() });
       }
