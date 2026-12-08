@@ -109,7 +109,8 @@ export function bindPromptVault(root) {
       const next=readDraft(), previous=entries.find(e=>e.id===activeId);
       const changed = JSON.stringify({...previous, id:undefined}) !== JSON.stringify({...next, id:undefined});
       if(!changed){say("Tudo salvo.");saving=false;return;}
-      await updateDoc(entryRef(activeId), {...next, updatedAt:serverTimestamp()});
+      const { id: ignoredId, ...payload } = next;
+      await updateDoc(entryRef(activeId), {...payload, updatedAt:serverTimestamp()});
       if((previous?.originalResult||"")!==(next.originalResult||"") || (previous?.notes||"")!==(next.notes||"") || (previous?.discoveries||"")!==(next.discoveries||"") || (previous?.decisions||"")!==(next.decisions||"") || (previous?.directions||"")!==(next.directions||"") || (previous?.actionPlan||"")!==(next.actionPlan||"")) {
         await addDoc(versionsRef(activeId), { snapshot: {title:previous.title, originalResult:previous.originalResult, notes:previous.notes, discoveries:previous.discoveries, decisions:previous.decisions, directions:previous.directions, actionPlan:previous.actionPlan}, createdAt:serverTimestamp() });
       }
@@ -211,7 +212,8 @@ export function bindPromptVaultCapture(root) {
       const button=modal.querySelector("[data-pv-capture-save]");button.disabled=true;button.textContent="Salvando...";
       try{
         const data={...blankEntry(),title:modal.querySelector("#pvCaptureName").value.trim()||title,category:modal.querySelector("#pvCaptureCategory").value,sourcePromptId:id,sourcePromptTitle:title,sourcePromptType:type,promptText,originalResult:result,notes:modal.querySelector("#pvCaptureNotes").value,status:"Rascunho",ownerUid:uid(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
-        await addDoc(entriesRef(),data);
+        const created=await addDoc(entriesRef(),data);
+        await addDoc(versionsRef(created.id),{snapshot:{title:data.title,originalResult:data.originalResult,notes:data.notes,discoveries:"",decisions:"",directions:"",actionPlan:""},createdAt:serverTimestamp()});
         modal.remove();
         const status=root.querySelector("#pvCaptureFeedback");if(status)status.textContent="Resultado salvo no Meu Cofre.";
         const vaultTab=root.querySelector('[data-pm-tab="vault"]');if(vaultTab){vaultTab.click();}
