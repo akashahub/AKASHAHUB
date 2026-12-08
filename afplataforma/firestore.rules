@@ -34,15 +34,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/afAccess/$(uid)).data.approved == true
         && get(/databases/$(database)/documents/afAccess/$(uid)).data.active == true;
     }
-    // Permissão individual por fase. Sem registro explícito, clientes AF antigos
-    // preservam a jornada completa. Após uma matriz explícita, ela passa a prevalecer.
+    // Permissão individual por fase. Contas AF antigas preservam a Fase 1 e a Fase 3;
+    // as Fases 2, 4 e 5 passam a exigir liberação manual.
     // A fase 3 continua exigindo também o acesso ativo do AF tradicional.
     function hasLegacyPhaseAccess(uid, phaseKey) {
       let accessPath = /databases/$(database)/documents/legacyAccess/$(uid);
       return request.auth != null
         && request.auth.uid == uid
         && (
-          (!exists(accessPath) && hasAfAccess(uid))
+          (!exists(accessPath) && hasAfAccess(uid) && (phaseKey == "phase01" || phaseKey == "phase03"))
           || (
             exists(accessPath)
             && get(accessPath).data.phases is map
