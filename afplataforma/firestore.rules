@@ -160,6 +160,37 @@ service cloud.firestore {
       allow read: if isMembersAdmin() || (id == "conteudo" && request.auth != null);
       allow create, update, delete: if isMembersAdmin();
     }
+    // COFRE DE INTELIGÊNCIA — registros privados por usuário.
+    // Cada pessoa acessa somente seu próprio acervo; versões são append-only.
+    match /promptVault/{uid}/entries/{entryId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.ownerUid == uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 500
+        && request.resource.data.originalResult is string
+        && request.resource.data.originalResult.size() <= 800000;
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && resource.data.ownerUid == uid
+        && request.resource.data.ownerUid == uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 500
+        && request.resource.data.originalResult is string
+        && request.resource.data.originalResult.size() <= 800000;
+      allow delete: if request.auth != null
+        && request.auth.uid == uid
+        && resource.data.ownerUid == uid;
+
+      match /versions/{versionId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.uid == uid;
+        allow update: if false;
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
     match /users/{uid} {
       allow read, write: if request.auth.uid == uid;
       allow read: if isAfMentor() || isAccessManager();
