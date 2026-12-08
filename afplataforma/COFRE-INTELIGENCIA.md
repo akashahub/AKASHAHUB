@@ -6,9 +6,9 @@
 ## Interface
 - Aba **Meu Cofre** dentro da Biblioteca de Prompts.
 - Captura de resultado disponível nos detalhes de prompts operacionais e receitas especializadas.
-- A captura solicita que a pessoa cole a resposta integral produzida pela IA; o app não presume acesso automático a conversas externas.
+- A captura solicita que a pessoa cole a resposta integral produzida pela IA; o app não presume acesso automático a conversas externas.\n- As 167 fichas são derivadas diretamente de `catalogo-capacidades-data.js`; não existe uma segunda lista manual para manter sincronizada.
 - O formulário registra o ID/título/tipo do prompt e uma cópia do prompt usado.
-- Caderno manual permite criar registros sem executar um prompt.
+- **Matriz pré-cadastrada:** as 167 capacidades do catálogo aparecem como fichas prontas no Meu Cofre, com ID, título, departamento e grupo. Cada ficha começa como “Aguardando resultado”; o usuário cola o resultado integral e salva sem precisar criar os registros manualmente.\n- O ID estável `cap-<ID da capacidade>` vincula a ficha ao mesmo item da Matriz e evita duplicação quando o resultado é salvo novamente.\n- Caderno manual permite criar registros sem executar um prompt.
 - Busca textual, categoria, status, edição, salvamento automático, histórico de versões e exclusão com confirmação.
 
 ## Persistência
