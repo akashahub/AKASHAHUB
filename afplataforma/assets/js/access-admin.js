@@ -274,21 +274,21 @@ function paintList() {
     let actions = "";
     if (st === "active") {
       actions = `<button type="button" class="tool-btn" data-af="mods" data-uid="${esc(u.uid)}">Fase 3 · Gerenciar</button>
-        <button type="button" class="tool-btn" data-af="pause" data-uid="${esc(u.uid)}">Pausar</button>
-        <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
+        <button type="button" class="tool-btn" data-af="pause" data-uid="${esc(u.uid)}">Pausar Fase 3</button>
+        <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear Fase 3</button>`;
     } else if (st === "paused") {
-      actions = `<button type="button" class="tool-btn" data-af="reactivate" data-uid="${esc(u.uid)}">Reativar</button>
+      actions = `<button type="button" class="tool-btn" data-af="reactivate" data-uid="${esc(u.uid)}">Reativar Fase 3</button>
         <button type="button" class="tool-btn" data-af="mods" data-uid="${esc(u.uid)}">Fase 3 · Gerenciar</button>
         <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
     } else if (st === "blocked") {
       actions = `<button type="button" class="tool-btn" data-af="pending" data-uid="${esc(u.uid)}">Deixar pendente</button>`;
     } else if (st === "denied") {
-      actions = `<button type="button" class="tool-btn" data-af="grant" data-uid="${esc(u.uid)}">Liberar acesso</button>
+      actions = `<button type="button" class="tool-btn" data-af="grant" data-uid="${esc(u.uid)}">Liberar Fase 3</button>
         <button type="button" class="tool-btn" data-af="pending" data-uid="${esc(u.uid)}">Deixar pendente</button>
         <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
     } else {
       actions = `<button type="button" class="tool-btn" data-af="grant" data-uid="${esc(u.uid)}">Liberar acesso</button>
-        <button type="button" class="tool-btn" data-af="deny" data-uid="${esc(u.uid)}">Negar</button>
+        <button type="button" class="tool-btn" data-af="deny" data-uid="${esc(u.uid)}">Negar Fase 3</button>
         <button type="button" class="tool-btn" data-af="pending" data-uid="${esc(u.uid)}">Pendente</button>
         <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
     }
@@ -389,12 +389,12 @@ function onListClick(e) {
   const u = findUser(btn.dataset.uid);
   if (!u) return toast("Usuário não encontrado.", true);
   const act = btn.dataset.af;
-  if (act === "grant") confirmAct(u, "Liberar acesso", `Liberar AF completa para <strong>${esc(u.name)}</strong> (${esc(u.email || u.uid)})?`, "Confirmar liberação", () => grantFullAfAccess(u.uid), "Acesso AF liberado.");
-  else if (act === "deny") confirmAct(u, "Negar acesso", `Negar ${esc(u.name)}? A pessoa continua sem entrar.`, "Confirmar negação", () => denyAfAccess(u.uid), "Acesso negado.");
-  else if (act === "block") confirmAct(u, "Bloquear usuário", `Bloquear ${esc(u.name)}? Novas tentativas não reabrem o pedido.`, "Confirmar bloqueio", () => blockAfAccess(u.uid), "Usuário bloqueado.");
+  if (act === "grant") confirmAct(u, "Liberar Alinhamento Financeiro · Fase 3", `Liberar o ambiente antigo do Alinhamento Financeiro para <strong>${esc(u.name)}</strong> (${esc(u.email || u.uid)})?`, "Confirmar liberação", () => grantFullAfAccess(u.uid), "Acesso à Fase 3 liberado.");
+  else if (act === "deny") confirmAct(u, "Negar Fase 3", `Negar o acesso ao Alinhamento Financeiro de ${esc(u.name)}?`, "Confirmar negação", () => denyAfAccess(u.uid), "Acesso à Fase 3 negado.");
+  else if (act === "block") confirmAct(u, "Bloquear Fase 3", `Bloquear o Alinhamento Financeiro de ${esc(u.name)}?`, "Confirmar bloqueio", () => blockAfAccess(u.uid), "Acesso à Fase 3 bloqueado.");
   else if (act === "pending") confirmAct(u, "Deixar pendente", `Mover ${esc(u.name)} para Aguardando aprovação?`, "Confirmar", () => markAfRequestPending(u.uid), "Marcado como pendente.");
-  else if (act === "pause") confirmAct(u, "Pausar acesso", `Pausar AF de ${esc(u.name)}? Módulos permanecem.`, "Confirmar pausa", () => pauseAfAccess(u.uid), "Acesso pausado.");
-  else if (act === "reactivate") confirmAct(u, "Reativar acesso", `Reativar AF de ${esc(u.name)}?`, "Confirmar reativação", () => reactivateAfAccess(u.uid), "Acesso reativado.");
+  else if (act === "pause") confirmAct(u, "Pausar Fase 3", `Pausar o Alinhamento Financeiro de ${esc(u.name)}? Os dados permanecem.`, "Confirmar pausa", () => pauseAfAccess(u.uid), "Fase 3 pausada.");
+  else if (act === "reactivate") confirmAct(u, "Reativar Fase 3", `Reativar o Alinhamento Financeiro de ${esc(u.name)}?`, "Confirmar reativação", () => reactivateAfAccess(u.uid), "Fase 3 reativada.");
   else if (act === "mods") openModules(u);
   else if (act === "phases") openPhases(u);
 }
