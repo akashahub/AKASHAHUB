@@ -278,7 +278,7 @@ function paintList() {
         <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
     } else if (st === "paused") {
       actions = `<button type="button" class="tool-btn" data-af="reactivate" data-uid="${esc(u.uid)}">Reativar</button>
-        <button type="button" class="tool-btn" data-af="mods" data-uid="${esc(u.uid)}">Gerenciar</button>
+        <button type="button" class="tool-btn" data-af="mods" data-uid="${esc(u.uid)}">Fase 3 · Gerenciar</button>
         <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
     } else if (st === "blocked") {
       actions = `<button type="button" class="tool-btn" data-af="pending" data-uid="${esc(u.uid)}">Deixar pendente</button>`;
@@ -344,7 +344,7 @@ function onInviteClick(event) {
 
 function openPhases(u) {
   const saved = u.legacyAccess?.phases || (u.access?.approved === true && u.access?.active === true
-    ? { phase01: true, phase02: true, phase03: true, phase04: true, phase05: true }
+    ? { phase01: true, phase02: false, phase03: true, phase04: false, phase05: false }
     : { phase01: true, phase02: false, phase03: false, phase04: false, phase05: false });
   const phases = [
     ["phase01","Fase 1 · Essência","Liberada automaticamente após a autorização do e-mail."],
