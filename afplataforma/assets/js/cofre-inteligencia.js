@@ -5,7 +5,7 @@ import {
   collection, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const CATEGORIES = [...new Set([...CATALOG.map(dept => dept.name.replace(/^\\d+ · /,"")),
+const CATEGORIES = [...new Set([...CATALOG.map(dept => dept.name.replace(/^\d+ · /,"")),
   "Essência e Identidade","Trajetória Pessoal e Profissional","Autoconhecimento",
   "Capacidades e Competências","Direcionamento Profissional","Estratégia Empresarial",
   "Império Digital","Alinhamento Financeiro","Expansão","Legado",
@@ -21,7 +21,7 @@ function buildCatalogEntries() {
       const sourcePromptId = DEPT_CODES[dept.id] + "-C" + String(n).padStart(2,"0");
       return {
         id:"cap-" + sourcePromptId, catalogPlaceholder:true,
-        title, category:dept.name.replace(/^\\d+ · /,""), subcategory:group,
+        title, category:dept.name.replace(/^\d+ · /,""), subcategory:group,
         status:"Aguardando resultado", tags:[], sourcePromptId, sourcePromptTitle:title,
         sourcePromptType:"capability", promptText:"", originalResult:"", notes:"",
         departmentId:dept.id, departmentName:dept.name, group
@@ -72,7 +72,9 @@ export function bindPromptVault(root) {
     const q = (root.querySelector("#pvSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
     const cat = root.querySelector("#pvCategory")?.value || "", st = root.querySelector("#pvStatus")?.value || "";
     const savedIds = new Set(entries.map(e => e.sourcePromptId).filter(Boolean));
-    const catalog = CATALOG_ENTRIES.filter(e => !savedIds.has(e.sourcePromptId));\n    const source = view === "matrix" ? [...entries.filter(e=>e.sourcePromptType==="capability"), ...catalog] : view === "all" ? [...entries, ...catalog] : entries;\n    return source.filter(e => (!cat || e.category === cat) && (!st || e.status === st) &&
+    const catalog = CATALOG_ENTRIES.filter(e => !savedIds.has(e.sourcePromptId));
+    const source = view === "matrix" ? [...entries.filter(e=>e.sourcePromptType==="capability"), ...catalog] : view === "all" ? [...entries, ...catalog] : entries;
+    return source.filter(e => (!cat || e.category === cat) && (!st || e.status === st) &&
       (!q || [e.title,e.category,e.subcategory,e.sourcePromptId,e.sourcePromptTitle,e.originalResult,e.notes,e.discoveries,e.decisions,e.directions,e.actionPlan,(e.tags||[]).join(" ")].join(" ").toLocaleLowerCase("pt-BR").includes(q)) &&
       (view !== "notebook" || e.sourcePromptType === "manual") &&
       (view !== "history" || e.sourcePromptId));
@@ -240,7 +242,14 @@ export function bindPromptVaultCapture(root) {
         const data={...blankEntry(),title:modal.querySelector("#pvCaptureName").value.trim()||title,category:modal.querySelector("#pvCaptureCategory").value,sourcePromptId:id,sourcePromptTitle:title,sourcePromptType:type,promptText,originalResult:result,notes:modal.querySelector("#pvCaptureNotes").value,status:"Rascunho",ownerUid:uid(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
         const stableId=type==="capability" ? "cap-"+id : "";
         const created=stableId ? {id:stableId} : await addDoc(entriesRef(),data);
-        if(stableId) await setDoc(entryRef(stableId),data);
+        if(stableId) {
+          const prior=await getDoc(entryRef(stableId));
+          if(prior.exists()) {
+            const old=prior.data();
+            await addDoc(versionsRef(stableId),{snapshot:{title:old.title,originalResult:old.originalResult,notes:old.notes,discoveries:old.discoveries,decisions:old.decisions,directions:old.directions,actionPlan:old.actionPlan},createdAt:serverTimestamp()});
+            await updateDoc(entryRef(stableId),{...data,createdAt:old.createdAt||serverTimestamp(),updatedAt:serverTimestamp()});
+          } else await setDoc(entryRef(stableId),data);
+        }
         await addDoc(versionsRef(created.id),{snapshot:{title:data.title,originalResult:data.originalResult,notes:data.notes,discoveries:"",decisions:"",directions:"",actionPlan:""},createdAt:serverTimestamp()});
         modal.remove();
         const status=root.querySelector("#pvCaptureFeedback");if(status)status.textContent="Resultado salvo no Meu Cofre.";
