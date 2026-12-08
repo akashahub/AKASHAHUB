@@ -200,11 +200,11 @@ service cloud.firestore {
     // Separadas de afAccess para preservar os contratos antigos do AF.
     }
     match /legacyInvites/{email} {
-      allow get: if isAccessManager()
+      allow get: if isAfMentor() || isAccessManager()
         || (request.auth != null && request.auth.token.email != null
           && request.auth.token.email.lower() == email);
-      allow list: if isAccessManager();
-      allow create, update, delete: if isAccessManager();
+      allow list: if isAfMentor() || isAccessManager();
+      allow create, update, delete: if isAfMentor() || isAccessManager();
     }
 
     match /legacyAccess/{uid} {
@@ -226,7 +226,7 @@ service cloud.firestore {
         && request.resource.data.phases.phase04 == false
         && request.resource.data.phases.phase05 == false
         && request.resource.data.updatedBy == request.auth.uid;
-      allow create, update: if isAccessManager()
+      allow create, update: if (isAfMentor() || isAccessManager())
         && request.resource.data.phases is map
         && request.resource.data.phases.keys().hasAll(["phase01", "phase02", "phase03", "phase04", "phase05"])
         && request.resource.data.phases.keys().hasOnly(["phase01", "phase02", "phase03", "phase04", "phase05"])
@@ -243,7 +243,7 @@ service cloud.firestore {
     // Auditoria append-only das alterações de permissões e delegações.
     match /accessAudit/{eventId} {
       allow read: if isAccessManager();
-      allow create: if isAccessManager()
+      allow create: if (isAfMentor() || isAccessManager())
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.targetUid is string
         && (
