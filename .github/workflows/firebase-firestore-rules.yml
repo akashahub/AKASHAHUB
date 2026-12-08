@@ -1,0 +1,41 @@
+name: Publish Firestore rules (without Firebase Hosting)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "afplataforma/firestore.rules"
+      - "firebase.json"
+      - ".github/workflows/firebase-firestore-rules.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-rules-hub-akasha
+  cancel-in-progress: false
+
+jobs:
+  deploy-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate with Firebase service account
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Deploy Firestore rules only
+        run: firebase deploy --only firestore:rules --project hub-akasha --non-interactive
