@@ -161,13 +161,13 @@ export function bindPromptVault(root) {
     catch(error){say("Não foi possível excluir o registro.");}
   };
   root.addEventListener("click",async event=>{
-    const open=event.target.closest("[data-pv-open]");if(open){openEntry(open.dataset.pvOpen);return;}
+    const open=event.target.closest("[data-pv-open]");if(open){if(saveTimer)clearTimeout(saveTimer);await persist(false);openEntry(open.dataset.pvOpen);return;}
     if(event.target.closest("[data-pv-new]")){await createEntry();return;}
     if(event.target.closest("[data-pv-save]")){await persist(true);return;}
     if(event.target.closest("[data-pv-delete]")){await deleteActive();return;}
     if(event.target.closest("[data-pv-versions]")){await loadVersions();return;}
     const restore=event.target.closest("[data-pv-restore]");if(restore){await restoreVersion(restore.dataset.pvRestore);return;}
-    const tab=event.target.closest("[data-pv-view]");if(tab){view=tab.dataset.pvView;root.querySelectorAll("[data-pv-view]").forEach(b=>b.classList.toggle("is-active",b===tab));renderList();return;}
+    const tab=event.target.closest("[data-pv-view]");if(tab){if(saveTimer)clearTimeout(saveTimer);await persist(false);view=tab.dataset.pvView;root.querySelectorAll("[data-pv-view]").forEach(b=>b.classList.toggle("is-active",b===tab));renderList();return;}
   });
   root.addEventListener("input",event=>{
     if(event.target.matches("[data-pv-field]")){
@@ -199,7 +199,7 @@ export function bindPromptVaultCapture(root) {
     modal.innerHTML=`<div class="pv-capture-card" role="dialog" aria-modal="true" aria-labelledby="pvCaptureTitle">
       <div class="pv-capture-head"><div><span class="pv-eyebrow">PRESERVAR CONHECIMENTO</span><h3 id="pvCaptureTitle">Salvar resultado no Meu Cofre</h3></div><button type="button" data-pv-capture-close aria-label="Fechar">×</button></div>
       <label class="pv-field"><span>Título do registro</span><input id="pvCaptureName" value="${esc(title)}"></label>
-      <label class="pv-field"><span>Categoria</span><select id="pvCaptureCategory">${CATEGORIES.map(x=>`<option ${/trajetória|carreira|essência/i.test(title)&&/Essência|Trajetória|Direcionamento/.test(x)?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+      <label class="pv-field"><span>Categoria</span><select id="pvCaptureCategory">${CATEGORIES.map(x=>`<option ${x===suggestedCategory?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
       <label class="pv-field"><span>Resultado integral do prompt</span><textarea id="pvCaptureResult" rows="12" placeholder="Cole aqui a resposta completa produzida pela IA. O conteúdo será preservado sem resumo."></textarea></label>
       <label class="pv-field"><span>Anotações iniciais (opcional)</span><textarea id="pvCaptureNotes" rows="3" placeholder="Observações, decisões ou próximos passos..."></textarea></label>
       <div class="pv-capture-actions"><span id="pvCaptureStatus">O prompt de origem também será preservado.</span><button type="button" class="pv-primary" data-pv-capture-save>Salvar no Cofre</button></div>
