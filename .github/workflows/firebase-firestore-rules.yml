@@ -59,13 +59,13 @@ jobs:
           fi
 
           RELEASE_NAME="projects/${PROJECT_ID}/releases/cloud.firestore"
-          RELEASE_PAYLOAD="$(jq -n --arg name "${RELEASE_NAME}" --arg ruleset "${RULESET_NAME}" '{name:$name,rulesetName:$ruleset}')"
+          RELEASE_PAYLOAD="$(jq -n --arg name "${RELEASE_NAME}" --arg ruleset "${RULESET_NAME}" '{release:{name:$name,rulesetName:$ruleset},updateMask:"rulesetName"}')"
           RELEASE_HTTP="$(curl --silent --show-error --max-time 60 -o "${RUNNER_TEMP}/release-response.json" -w "%{http_code}" \
             -X PATCH \
             -H "Authorization: Bearer ${ACCESS_TOKEN}" \
             -H "Content-Type: application/json" \
             --data "${RELEASE_PAYLOAD}" \
-            "https://firebaserules.googleapis.com/v1/${RELEASE_NAME}?updateMask=rulesetName")"
+            "https://firebaserules.googleapis.com/v1/${RELEASE_NAME}")"
           echo "Release API HTTP: ${RELEASE_HTTP}"
           cat "${RUNNER_TEMP}/release-response.json"
           if [[ ! "${RELEASE_HTTP}" =~ ^2 ]]; then exit 1; fi
