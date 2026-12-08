@@ -34,15 +34,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/afAccess/$(uid)).data.approved == true
         && get(/databases/$(database)/documents/afAccess/$(uid)).data.active == true;
     }
-    // Permissão individual por fase. Sem registro explícito, clientes AF antigos
-    // preservam a jornada completa. Após uma matriz explícita, ela passa a prevalecer.
+    // Permissão individual por fase. Contas AF antigas preservam a Fase 1 e a Fase 3;
+    // as Fases 2, 4 e 5 passam a exigir liberação manual.
     // A fase 3 continua exigindo também o acesso ativo do AF tradicional.
     function hasLegacyPhaseAccess(uid, phaseKey) {
       let accessPath = /databases/$(database)/documents/legacyAccess/$(uid);
       return request.auth != null
         && request.auth.uid == uid
         && (
-          (!exists(accessPath) && hasAfAccess(uid))
+          (!exists(accessPath) && hasAfAccess(uid) && (phaseKey == "phase01" || phaseKey == "phase03"))
           || (
             exists(accessPath)
             && get(accessPath).data.phases is map
@@ -199,10 +199,34 @@ service cloud.firestore {
     // Permissões individuais das cinco fases da Arquitetura de Legado.
     // Separadas de afAccess para preservar os contratos antigos do AF.
     }
+    match /legacyInvites/{email} {
+      allow get: if isAfMentor() || isAccessManager()
+        || (request.auth != null && request.auth.token.email != null
+          && request.auth.token.email.lower() == email);
+      allow list: if isAfMentor() || isAccessManager();
+      allow create, update, delete: if isAfMentor() || isAccessManager();
+    }
+
     match /legacyAccess/{uid} {
       allow read: if request.auth != null
         && (request.auth.uid == uid || isAfMentor() || isAccessManager());
-      allow create, update: if isAccessManager()
+      // Primeiro vínculo: somente a própria conta, com convite ativo e Fase 1 como único acesso.
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/legacyInvites/$(request.auth.token.email.lower()))
+        && get(/databases/$(database)/documents/legacyInvites/$(request.auth.token.email.lower())).data.active == true
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.phases is map
+        && request.resource.data.phases.keys().hasAll(["phase01", "phase02", "phase03", "phase04", "phase05"])
+        && request.resource.data.phases.keys().hasOnly(["phase01", "phase02", "phase03", "phase04", "phase05"])
+        && request.resource.data.phases.phase01 == true
+        && request.resource.data.phases.phase02 == false
+        && request.resource.data.phases.phase03 == false
+        && request.resource.data.phases.phase04 == false
+        && request.resource.data.phases.phase05 == false
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow create, update: if (isAfMentor() || isAccessManager())
         && request.resource.data.phases is map
         && request.resource.data.phases.keys().hasAll(["phase01", "phase02", "phase03", "phase04", "phase05"])
         && request.resource.data.phases.keys().hasOnly(["phase01", "phase02", "phase03", "phase04", "phase05"])
@@ -211,6 +235,7 @@ service cloud.firestore {
         && request.resource.data.phases.phase03 is bool
         && request.resource.data.phases.phase04 is bool
         && request.resource.data.phases.phase05 is bool
+        && request.resource.data.phases.phase01 == true
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if false;
     }
@@ -218,7 +243,7 @@ service cloud.firestore {
     // Auditoria append-only das alterações de permissões e delegações.
     match /accessAudit/{eventId} {
       allow read: if isAccessManager();
-      allow create: if isAccessManager()
+      allow create: if (isAfMentor() || isAccessManager())
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.targetUid is string
         && (

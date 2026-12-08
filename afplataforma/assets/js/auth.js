@@ -11,13 +11,10 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { auth, MENTOR_UID, DEV_MODE, isDemoEnabled, isMentorIdentity } from "../../firebase/firebase-config.js";
-import { getAfAccess, registerAfLoginAttempt } from "../../firebase/firestore.js";
+import { getAfAccess, getLegacyAccessForUser, registerAfLoginAttempt } from "../../firebase/firestore.js";
 import { defaultModulesMap } from "../../data/modules.js";
 import { Store } from "./storage.js";
 
-// TEMPORÁRIO: acesso gratuito e completo à AF para qualquer conta autenticada.
-// Reverter para false quando o modelo de permissões for definido.
-const OPEN_ACCESS_MODE = true;
 
 export const session = {
   mode: null,
@@ -37,6 +34,7 @@ export const session = {
   supportEndsAt: "",
   contentEndsAt: "",
   lifetime: false,
+  phases: {},
   lang: Store.getLang(),
   ready: false
 };
@@ -56,7 +54,7 @@ export function isMentorSession() {
   return session.role === "mentor" || isMentorIdentity(session.uid, session.email);
 }
 
-function buildSessionFromUser(user, access, mode = "firebase") {
+function buildSessionFromUser(user, access, legacyAccess, mode = "firebase") {
   const isMentor = isMentorIdentity(user.uid, user.email);
   if (isMentor) {
     return {
@@ -79,39 +77,11 @@ function buildSessionFromUser(user, access, mode = "firebase") {
     };
   }
 
-  // Modo de abertura temporária solicitado para a central Mente · Corpo · Campo.
-  // Não altera os documentos afAccess existentes nem as regras Firestore:
-  // cada pessoa continua lendo e gravando somente os próprios dados por UID.
-  if (OPEN_ACCESS_MODE) {
-    return {
-      mode,
-      uid: user.uid,
-      email: user.email || "",
-      name: user.displayName || user.email?.split("@")[0] || "Pessoa",
-      role: "mentee",
-      approved: true,
-      active: true,
-      modules: defaultModulesMap(7),
-      plan: "vip",
-      features: {},
-      extraRooms: [],
-      roomsBlocked: [],
-      roomId: session.roomId || "mentoria-principal",
-      mentorshipEndsAt: "",
-      supportEndsAt: "",
-      contentEndsAt: "",
-      lifetime: true,
-      lang: session.lang,
-      ready: true
-    };
-  }
-
-  if (!access) {
-    return { denied: true, reason: "no_af_access" };
-  }
-  if (access.approved !== true || access.active !== true) {
-    return { denied: true, reason: "not_active" };
-  }
+  const oldAfActive = access?.approved === true && access?.active === true;
+  const phases = legacyAccess?.phases || (oldAfActive
+    ? { phase01: true, phase02: false, phase03: true, phase04: false, phase05: false }
+    : {});
+  if (phases.phase01 !== true) return { denied: true, reason: "no_af_access" };
 
   return {
     mode,
@@ -121,16 +91,17 @@ function buildSessionFromUser(user, access, mode = "firebase") {
     role: "mentee",
     approved: true,
     active: true,
-    modules: access.modules || defaultModulesMap(0),
-    plan: access.plan || "essential",
-    features: access.features || {},
-    extraRooms: access.extraRooms || [],
-    roomsBlocked: access.roomsBlocked || [],
+    modules: access?.modules || defaultModulesMap(0),
+    plan: access?.plan || "essential",
+    features: access?.features || {},
+    extraRooms: access?.extraRooms || [],
+    roomsBlocked: access?.roomsBlocked || [],
     roomId: session.roomId || "mentoria-principal",
-    mentorshipEndsAt: access.mentorshipEndsAt || "",
-    supportEndsAt: access.supportEndsAt || "",
-    contentEndsAt: access.contentEndsAt || "",
-    lifetime: access.lifetime === true,
+    mentorshipEndsAt: access?.mentorshipEndsAt || "",
+    supportEndsAt: access?.supportEndsAt || "",
+    contentEndsAt: access?.contentEndsAt || "",
+    lifetime: access?.lifetime === true,
+    phases,
     lang: session.lang,
     ready: true
   };
@@ -149,18 +120,20 @@ export async function resolveUserAccess(user) {
   }
 
   let access = null;
-  if (!OPEN_ACCESS_MODE) {
-    try {
-      access = await getAfAccess(user.uid);
-    } catch (e) {
-      console.warn("[AF] getAfAccess:", e?.code || e?.message || e);
-      if (!isMentorIdentity(user.uid, user.email)) {
-        if (onAccessDenied) onAccessDenied("error");
-        return false;
-      }
+  let legacyAccess = null;
+  try {
+    [access, legacyAccess] = await Promise.all([
+      getAfAccess(user.uid),
+      getLegacyAccessForUser(user)
+    ]);
+  } catch (e) {
+    console.warn("[AF] access lookup:", e?.code || e?.message || e);
+    if (!isMentorIdentity(user.uid, user.email)) {
+      if (onAccessDenied) onAccessDenied("error");
+      return false;
     }
   }
-  const result = buildSessionFromUser(user, access, "firebase");
+  const result = buildSessionFromUser(user, access, legacyAccess, "firebase");
   if (result.denied) {
     if (onAccessDenied) onAccessDenied(result.reason);
     return false;

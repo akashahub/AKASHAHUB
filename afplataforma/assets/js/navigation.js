@@ -26,6 +26,15 @@ export function getCurrentView() {
   return currentView;
 }
 
+function requiredPhase(view) {
+  if (view === "fase1" || view.startsWith("fase1-")) return "phase01";
+  if (view === "fase2" || view.startsWith("fase2-")) return "phase02";
+  if (view === "fase3" || view.startsWith("fase3-") || fase3Aberta(view)) return "phase03";
+  if (view === "fase4" || view.startsWith("fase4-")) return "phase04";
+  if (view === "fase5" || view.startsWith("fase5-")) return "phase05";
+  return null;
+}
+
 function fase3Aberta(view) {
   return view === "modules" || view === "tools" || view === "call" || view === "complementar"
     || view === "quitei" || view === "empresas"
@@ -68,9 +77,15 @@ export function buildNav() {
   if (mentor) items.push({ id: "mentor", label: t(lang, "mentor") || "Gestão do mentor", ico: "★" });
   if (mentor) items.push({ id: "diario-producao", label: "Diário de produção", ico: "▤" });
 
+  const visibleItems = items.filter((item) => {
+    if (mentor || !item.id || !item.id.startsWith("fase")) return true;
+    const key = "phase0" + item.id.slice(-1);
+    return session.phases?.[key] === true;
+  });
+
   const nav = document.getElementById("navMain");
   if (!nav) return;
-  nav.innerHTML = items
+  nav.innerHTML = visibleItems
     .map((i) => {
       if (i.sep) {
         return `<div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding:14px 12px 8px">${esc(i.label)}</div>`;
@@ -193,6 +208,14 @@ export async function navigate(view) {
 
   const root = document.getElementById("content");
   if (!root) return;
+
+  const required = requiredPhase(view);
+  if (!isMentorSession() && required && session.phases?.[required] !== true) {
+    const phaseNumber = required.slice(-2);
+    const phaseName = ({ phase02: "Império Digital", phase03: "Alinhamento Financeiro", phase04: "Expansão", phase05: "Legado" })[required] || "Essência";
+    root.innerHTML = `<div class="view active"><section style="max-width:720px;margin:34px auto;padding:26px;border:1px solid var(--line);border-radius:18px;background:var(--card,rgba(255,255,255,.04))"><p class="hero-line">ACESSO POR EVOLUÇÃO</p><h2 class="hero-title">Fase ${phaseNumber} · ${esc(phaseName)}</h2><p class="hero-sub">Esta etapa ainda não foi liberada para seu perfil. A Fase 1 permanece disponível. Seu mentor libera as próximas fases conforme sua evolução no processo.</p><button class="tool-btn" type="button" data-nav="dashboard">Voltar à visão geral</button></section></div>`;
+    return;
+  }
 
   const dock = document.getElementById("callDock");
   if (dock && dock.parentElement !== document.body) document.body.appendChild(dock);

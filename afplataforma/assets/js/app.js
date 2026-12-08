@@ -34,7 +34,7 @@ import { renderCallView, bindCallControls, forceStopMedia, bindPersistentCallUI,
 import { startPresence, stopPresence } from "./presence.js";
 import { bindTeleprompterUI, closeTeleprompter } from "./teleprompter.js";
 import { renderComplementarHome, renderComplementarApp } from "./complementar.js?v=vision1";
-import { renderAccessAdminPanel, bindAccessAdmin } from "./access-admin.js?v=rt14";
+import { renderAccessAdminPanel, bindAccessAdmin } from "./access-admin.js?v=legacy-phases-20261208-1";
 import { renderSessoesAccess, bindSessoesAccess } from "./sessoes-access.js?v=1";
 import { renderQuitei, bindQuitei } from "./quitei.js";
 import { bindMaterialViewer } from "./materials.js";
@@ -456,38 +456,40 @@ function showLocked() {
 
 function renderDashboard() {
   const lang = session.lang || "pt-BR";
-  const u = unlockedCount();
-  const next = nextModule();
-  const primeiroLiberado = MODULES.find((m) => session.modules[m.id]) || null;
-  const materiaisLiberados = MODULES.reduce(
-    (total, m) => total + (session.modules[m.id] ? (m.materials || []).length : 0),
-    0
-  );
-  const totalMateriais = MODULES.reduce((total, m) => total + (m.materials || []).length, 0);
+  const phases = [
+    ["phase01","fase1","Essência","Fundamento, identidade e direção."],
+    ["phase02","fase2","Império Digital","Sistemas, ativos e estrutura digital."],
+    ["phase03","fase3","Alinhamento Financeiro","Organização financeira e decisões."],
+    ["phase04","fase4","Expansão","Operação, crescimento e execução."],
+    ["phase05","fase5","Legado","Continuidade, patrimônio e legado."]
+  ];
+  const cards = phases.map(([key,view,name,desc], index) => {
+    const open = isMentorSession() || session.phases?.[key] === true;
+    return `<article class="af-phase-card ${open ? "is-open" : "is-locked"}" ${open ? `data-nav="${view}"` : 'aria-disabled="true"'}>
+      <div class="af-phase-card-top"><span>FASE 0${index + 1}</span><span>${open ? "LIBERADA" : "AGUARDANDO LIBERAÇÃO"}</span></div>
+      <h3>${name}</h3><p>${desc}</p>
+      <div class="af-phase-card-foot">${open ? "Entrar na fase ↗" : "Seu mentor libera esta etapa"}</div>
+    </article>`;
+  }).join("");
+  const phase3Modules = session.phases?.phase03 === true || isMentorSession();
+  const moduleSummary = phase3Modules ? `
+    <section class="af-dashboard-finance">
+      <p class="hero-line">FASE 3 · ALINHAMENTO FINANCEIRO</p>
+      <h3>Trilha financeira tradicional</h3>
+      <p class="hero-sub">Os sete módulos, planos, materiais e ferramentas antigos continuam preservados nesta fase.</p>
+      <div class="grid-3">
+        <div class="stat-card"><div class="lbl">Módulos liberados</div><div class="val">${unlockedCount()}/${MODULES.length}</div></div>
+        <div class="stat-card"><div class="lbl">Materiais disponíveis</div><div class="val">${MODULES.reduce((n,m)=>n+(session.modules[m.id]?(m.materials||[]).length:0),0)}</div></div>
+        <div class="stat-card"><div class="lbl">Próxima liberação</div><div class="val" style="font-size:.95rem">${nextModule() ? esc(nextModule().num+" · "+nextModule().title) : "Trilha liberada"}</div></div>
+      </div>
+      <button class="tool-btn" type="button" data-nav="fase3">Abrir Alinhamento Financeiro</button>
+    </section>` : "";
   return `
   <div class="view active">
-    ${pageHead("dash", "Alinhamento Financeiro", esc(t(lang, "welcome")), `${esc(session.name)} · ${session.role === "mentee" ? "Mentorado" : "Mentor"} · acesso ${session.active ? "ativo" : "pendente"}`)}
-    <div class="grid-3">
-      <div class="stat-card"><div class="lbl">Acessos à trilha</div><div class="val">${u}/${MODULES.length}</div><div class="hint">módulos liberados para sua conta</div></div>
-      <div class="stat-card"><div class="lbl">Materiais disponíveis</div><div class="val">${materiaisLiberados}/${totalMateriais}</div><div class="hint">materiais vinculados aos módulos liberados</div></div>
-      <div class="stat-card"><div class="lbl">Próxima liberação</div><div class="val" style="font-size:.96rem;line-height:1.4;padding-top:8px">${next ? esc(next.num + " · " + next.title) : "Trilha liberada"}</div><div class="hint">${next ? "Alinhe a liberação deste conteúdo com seu mentor." : "Todos os módulos estão liberados para sua conta."}</div></div>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px">
-      <button class="tool-btn primary" type="button" data-nav="${primeiroLiberado ? "module:" + primeiroLiberado.id : "call"}">${primeiroLiberado ? "Abrir módulo " + esc(primeiroLiberado.num) : "Alinhar ponto de partida"}</button>
-      <button class="tool-btn" type="button" data-nav="modules">Ver trilha completa</button>
-      <button class="tool-btn" type="button" data-nav="call">Abrir encontro</button>
-    </div>
-    <h3 class="section-h">Jornada das 7 camadas</h3>
-    <div class="module-list">
-      ${MODULES.map((m) => {
-        const open = !!session.modules[m.id];
-        return `<div class="mod-row ${open ? "" : "locked"}" data-nav="${open ? "module:" + m.id : ""}" ${open ? "" : "data-locked=\"1\""}>
-          <div class="mod-num">${m.num}</div>
-          <div class="mod-body"><h3>${esc(m.title)}</h3><p>${esc(m.archetype)} · ${esc(m.chakra)}</p><p>${esc(m.subtitle)}</p></div>
-          <div class="mod-lock">${open ? "🔓" : "🔒"}</div>
-        </div>`;
-      }).join("")}
-    </div>
+    ${pageHead("dash", "Arquitetura de Legado", esc(t(lang, "welcome")), `${esc(session.name)} · jornada individual · acesso por evolução`)}
+    <section class="af-journey-intro"><p class="hero-line">PROCESSO EXECUTIVO · 12 MESES</p><h2 class="hero-title">Sua jornada é construída fase por fase.</h2><p class="hero-sub">A Fase 1 fica disponível após a autorização do seu e-mail. As próximas etapas são liberadas pelo mentor conforme sua evolução.</p></section>
+    <div class="af-phase-grid-dashboard">${cards}</div>
+    ${moduleSummary}
   </div>`;
 }
 
