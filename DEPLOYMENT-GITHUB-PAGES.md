@@ -20,8 +20,9 @@ O Firebase Hosting não é mais usado para publicar a interface. Firebase Authen
 As regras do Firestore são publicadas separadamente pelo workflow
 `.github/workflows/firebase-firestore-rules.yml`, apenas quando
 `afplataforma/firestore.rules` ou `firebase.json` mudarem (ou por execução manual).
-Esse workflow usa o secret de repositório `FIREBASE_SERVICE_ACCOUNT` e executa
-somente `firebase deploy --only firestore:rules`; não publica Hosting.
+Esse workflow usa o secret de repositório `FIREBASE_SERVICE_ACCOUNT` e publica o ruleset pela API `firebaserules.googleapis.com`, sem chamar o Firebase CLI nem a API Service Usage. Não publica Hosting.
+
+A conta de serviço precisa das permissões de criação de rulesets e atualização de releases do Firebase Rules (por exemplo, papel `Firebase Rules Admin`).
 
 ## Segredos necessários
 - `FIREBASE_SERVICE_ACCOUNT`: JSON de uma conta de serviço com permissão para publicar regras do Cloud Firestore no projeto `hub-akasha`.
