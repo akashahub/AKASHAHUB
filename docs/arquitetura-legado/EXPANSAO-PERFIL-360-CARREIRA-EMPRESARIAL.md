@@ -105,7 +105,7 @@ Regras obrigatórias dos prompts:
 - O Cadastro Inteligente é opcional e progressivo; a plataforma não deve bloquear a pessoa por falta de preenchimento.
 - A página da Expansão oferece acesso às plataformas e ao fluxo de trabalho, mas não envia candidaturas automaticamente.
 - O diretório de vagas é uma lista de links externos, não uma integração/API nem um agregador de vagas em tempo real.
-- A etapa seguinte é construir a matriz de experiências como estrutura editável (cada experiência como registro individual), e o gerador de currículo com pré-visualização, versões por vaga e exportação PDF/DOCX.
+- A etapa seguinte é construir o gerador universal de currículo com pré-visualização, priorização por vaga, versões salvas e exportação PDF/DOCX.
 - A página atual da AL Plataforma mantém dados operacionais locais no navegador. Não usar esse armazenamento local para duplicar dados pessoais do Perfil 360°; a fonte oficial continua sendo o Firestore no AF.
 
 ## 7. Privacidade e governança
@@ -120,9 +120,9 @@ Regras obrigatórias dos prompts:
 
 ## 8. Próxima camada de implementação
 
-1. Criar matriz de experiências com registros individuais, tipo de vínculo, organização, função, período, entregas, resultados, ferramentas e competências.
-2. Criar o construtor de currículo por vaga que consome o Perfil 360° e a matriz, solicita a descrição da vaga e apresenta lacunas antes de redigir.
-3. Adicionar biblioteca de modelos de currículo por país/idioma e cartas de apresentação.
+1. **Concluído:** matriz de experiências com registros individuais e operações de adicionar/arquivar no Perfil 360°.
+2. Construir o gerador universal de currículo por vaga, consumindo Perfil 360° e matriz, apresentando lacunas e exigindo revisão antes da exportação.
+3. Adicionar modelos por país/idioma, cartas de apresentação e exportação PDF/DOCX.
 4. Criar rastreador de candidaturas com empresa, vaga, URL, data, status, contato, próxima ação e observações.
 5. Criar trilha empresarial de expansão com ICP, mercados, contas-alvo, CRM/SDR, canais, parceiros, localização e plano de entrada no mercado.
 
@@ -135,3 +135,12 @@ A implementação futura deve ser incremental, preservando os aplicativos, cole�
 - A trilha profissional inclui modelos de currículo (Europass e Canva) e plataformas de freelancing e serviços (Workana, 99Freelas, GetNinjas, Upwork e Fiverr), além dos portais de vagas.
 - A trilha empresarial aponta diretamente para CRM Inteligente, SDR OS e Funil Builder, além do cadastro empresarial e Catálogo de Capacidades.
 - Os prompts PRO-01, PRO-02 e PRO-03 foram classificados como contexto pessoal, vinculados às capacidades 0101-C02, C05, C07, C10 e C11 conforme sua finalidade, e receberam método próprio para carreira e recolocação.
+
+
+## 10. Implementação da matriz estruturada
+
+- `personal.experiences[]` é a estrutura canônica dos registros individuais; o campo textual legado `experienceMatrix` permanece preservado para compatibilidade e migração gradual.
+- Cada registro contém `id`, `type`, `organization`, `role`, `location`, `startDate`, `endDate`, `workMode`, `responsibilities`, `deliveries`, `results`, `tools`, `skills`, `evidence` e `archivedAt`.
+- A matriz está no mesmo documento `users/{uid}.afDossier`, sem nova coleção ou novo cadastro.
+- A Fase 4 ganhou acesso direto à matriz dentro do Perfil 360°. O armazenamento e a sincronização continuam usando o fluxo já existente do Cadastro Inteligente.
+- O gerador de currículo ainda não está implementado nesta entrega; o acesso à Biblioteca de Prompts e à receita PRO-01 continua sendo o caminho de uso assistido até a próxima camada.
