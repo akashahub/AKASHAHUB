@@ -157,7 +157,7 @@ export function bindPromptVault(root) {
   };
   const deleteActive = async () => {
     if(!activeId || !confirm("Excluir este registro do Cofre? Esta ação não pode ser desfeita."))return;
-    try{await deleteDoc(entryRef(activeId));entries=entries.filter(e=>e.id!==activeId);activeId="";activeDraft=null;editor.innerHTML='<div class="pv-editor-empty"><span>✧</span><h3>Registro excluído</h3><p>O restante do seu Cofre permanece preservado.</p></div>';renderList();say("Registro excluído.");}
+    try{const versions=await getDocs(versionsRef(activeId));await Promise.all(versions.docs.map(item=>deleteDoc(item.ref)));await deleteDoc(entryRef(activeId));entries=entries.filter(e=>e.id!==activeId);activeId="";activeDraft=null;editor.innerHTML='<div class="pv-editor-empty"><span>✧</span><h3>Registro excluído</h3><p>O restante do seu Cofre permanece preservado.</p></div>';renderList();say("Registro excluído.");}
     catch(error){say("Não foi possível excluir o registro.");}
   };
   root.addEventListener("click",async event=>{
