@@ -103,7 +103,7 @@ function normalizeDossier(value) {
   return {
     ...base,...src,schemaVersion:1,
     onboarding:{...base.onboarding,...(src.onboarding||{})},
-    personal:{...base.personal,...(src.personal||{})},
+    personal:{...base.personal,...(src.personal||{}),experiences:Array.isArray(src.personal?.experiences)?src.personal.experiences:[]},
     businesses:Array.isArray(src.businesses)?src.businesses:[],
     projects:Array.isArray(src.projects)?src.projects:[],
     sharing:{...base.sharing,...(src.sharing||{})}
@@ -124,6 +124,30 @@ function field(label, scope, key, value="", multiline=false, group="", hint="") 
 
 function renderFields(fields, values, scope, group="") {
   return fields.map(([key,label,multiline])=>field(label,scope,key,values?.[key]||"",!!multiline,group)).join("");
+}
+
+function experienceMarkup() {
+  const items=(dossier.personal.experiences||[]).filter(x=>!x.archivedAt);
+  const input=(item,key,label,multiline=false)=>'<label class="ci-field"><span>'+label+'</span>'+(multiline
+    ? '<textarea data-scope="experience" data-id="'+esc(item.id)+'" data-key="'+key+'" rows="3">'+esc(item[key]||"")+'</textarea>'
+    : '<input data-scope="experience" data-id="'+esc(item.id)+'" data-key="'+key+'" value="'+esc(item[key]||"')+'" type="text">')+'</label>';
+  return '<section class="ci-panel"><div class="ci-panel-head"><div><span class="ci-kicker">MATRIZ-MESTRE · FASE 1</span><h3>Experiências e competências</h3><p>Registre cada experiência separadamente: emprego, trabalho autônomo, freelancer, voluntariado, projeto ou atividade informal. A matriz alimentará currículos e apresentações, sem inventar informações.</p></div><button type="button" class="ci-btn" data-action="add-experience">＋ Adicionar experiência</button></div>'+
+    (items.length?items.map((item,index)=>'<article class="ci-project"><div class="ci-project-head"><strong>Experiência '+(index+1)+' · '+esc(item.organization||item.role||"Novo registro")+'</strong><button type="button" class="ci-text-btn" data-action="archive-experience" data-id="'+esc(item.id)+'">Arquivar</button></div><div class="ci-fields">'+
+      input(item,"type","Tipo de experiência")+
+      input(item,"organization","Empresa, cliente, projeto ou organização")+
+      input(item,"role","Cargo ou função")+
+      input(item,"location","Cidade / país")+
+      input(item,"startDate","Início (mês/ano)")+
+      input(item,"endDate","Término (mês/ano ou atual)")+
+      input(item,"workMode","Vínculo / formato")+
+      input(item,"responsibilities","Responsabilidades e atividades",true)+
+      input(item,"deliveries","Entregas e contribuições",true)+
+      input(item,"results","Resultados comprováveis",true)+
+      input(item,"tools","Ferramentas, sistemas e tecnologias",true)+
+      input(item,"skills","Competências demonstradas",true)+
+      input(item,"evidence","Links, referências ou evidências (opcional)",true)+
+    '</div></article>').join(""):'<p class="ci-empty">Ainda não há experiências estruturadas. Adicione registros para formar sua matriz-mestre.</p>')+
+    '<p class="ci-private-note">A matriz é privada por padrão. Você pode editar ou arquivar registros. Resultados e métricas só serão utilizados quando informados e confirmados.</p></section>';
 }
 
 function businessMarkup() {
@@ -175,7 +199,7 @@ function renderForm() {
   return '<div class="ci-shell"><div class="ci-hero"><span class="ci-kicker">AKASHA HUB · PERFIL 360°</span><h2>Cadastro Inteligente</h2><p>Organize suas informações pessoais, seus negócios e seus projetos em um único lugar. Você pode preencher aos poucos e voltar quando quiser.</p><div class="ci-meta"><span>Conta: '+esc(session.email||"")+'</span><span>Seus dados começam privados</span></div></div>'+
     progressMarkup()+
     '<section class="ci-panel"><div class="ci-panel-head"><div><span class="ci-kicker">PERFIL PESSOAL</span><h3>1 · Identidade do empreendedor</h3><p>Comece por você. Não precisa preencher tudo agora.</p></div></div><div class="ci-fields">'+renderFields(PERSONAL_FIELDS,p,"personal")+'</div></section>'+
-    businessMarkup()+projectsMarkup()+sharingMarkup()+
+    experienceMarkup()+businessMarkup()+projectsMarkup()+sharingMarkup()+
     '<div class="ci-actions"><span id="ciStatus" role="status">As alterações só serão gravadas quando você salvar.</span><div><button type="button" class="ci-btn ci-btn-muted" data-action="save-draft">Salvar rascunho</button><button type="button" class="ci-btn ci-btn-primary" data-action="complete">Concluir esta etapa</button></div></div>'+
     '<p class="ci-footnote">Você poderá editar o cadastro depois. Concluir esta etapa não bloqueia alterações futuras nem libera automaticamente o acesso a produtos ou ferramentas.</p></div>';
 }
@@ -189,6 +213,7 @@ function collectForm(root) {
     const scope=el.dataset.scope,key=el.dataset.key;
     const value=el.type==="checkbox"?el.checked:el.value;
     if(scope==="personal") dossier.personal[key]=value;
+    if(scope==="experience"){const item=(dossier.personal.experiences||[]).find(x=>x.id===el.dataset.id);if(item)item[key]=value;}
     if(scope==="sharing") dossier.sharing[key]=value;
     if(scope==="business"){
       const biz=activeBusiness();if(!biz)return;
@@ -238,6 +263,18 @@ export async function bindCadastroInteligente() {
     const btn=e.target.closest("[data-action]");if(!btn)return;
     const action=btn.dataset.action;
     if(action==="reload"){root.dataset.bound="";bindCadastroInteligente();return;}
+    if(action==="add-experience"){
+      collectForm(root);
+      dossier.personal.experiences ||= [];
+      dossier.personal.experiences.push({id:newId("exp"),type:"",organization:"",role:"",location:"",startDate:"",endDate:"",workMode:"",responsibilities:"",deliveries:"",results:"",tools:"",skills:"",evidence:""});
+      root.innerHTML=styles()+renderForm();return;
+    }
+    if(action==="archive-experience"){
+      collectForm(root);
+      const item=(dossier.personal.experiences||[]).find(x=>x.id===btn.dataset.id);
+      if(item)item.archivedAt=new Date().toISOString();
+      root.innerHTML=styles()+renderForm();return;
+    }
     if(action==="add-business"){
       collectForm(root);const item={id:newId("biz"),name:"",identity:{},brand:{},operations:{},finance:{},digital:{},commercial:{},expansion:{},legacy:{}};
       dossier.businesses.push(item);activeBusinessId=item.id;root.innerHTML=styles()+renderForm();return;
