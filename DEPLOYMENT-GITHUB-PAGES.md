@@ -7,7 +7,7 @@ preservando o domínio personalizado definido em `CNAME`.
 
 ### Configuração única do repositório
 Em GitHub → Settings → Pages:
-1. Em **Build and deployment**, selecione **Deploy from a branch**? Não. Selecione **GitHub Actions** como Source.
+1. Em **Build and deployment → Source**, selecione **GitHub Actions**.
 2. Salve a configuração.
 3. Confirme que o domínio personalizado continua como `akashahub.com.br` e que o DNS aponta para GitHub Pages.
 
