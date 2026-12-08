@@ -228,7 +228,7 @@ export function bindAccessAdmin() {
   if (inviteUnsub) inviteUnsub();
   inviteUnsub = listenLegacyInvites((rows) => { inviteCache = rows || []; paintInvites(); }, (e) => toast(e?.message || "Falha ao carregar convites.", true));
   unsub = listenAfAccessBoard(
-    (rows) => { cache = rows || []; paintList(); },
+    (rows) => { cache = rows || []; paintList(); paintInvites(); },
     (e) => {
       const hint = document.getElementById("afAdminHint");
       if (hint) hint.textContent = e?.message || "Não foi possível carregar a lista.";
