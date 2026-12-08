@@ -24,7 +24,7 @@ import {
   fullAfModules,
   countAfModules,
   afAccessStatus
-} from "../../firebase/firestore.js";
+} from "../../firebase/firestore.js?v=legacy-phases-20261208-1";
 import { MODULES } from "../../data/modules.js";
 import { esc } from "./navigation.js";
 import {
