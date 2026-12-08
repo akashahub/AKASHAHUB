@@ -2,7 +2,7 @@ import { session } from "./auth.js";
 import { CATALOG, DEPT_CODES } from "./catalogo-capacidades-data.js?v=20261127-catalogo-167-1";
 import { db } from "../../firebase/firebase-config.js";
 import {
-  collection, getDocs, addDoc, setDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp
+  collection, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const CATEGORIES = [...new Set([...CATALOG.map(dept => dept.name.replace(/^\\d+ · /,"")),
@@ -136,11 +136,11 @@ export function bindPromptVault(root) {
       } else {
         await updateDoc(entryRef(activeId), {...payload, updatedAt:serverTimestamp()});
       }
-      if((previous?.originalResult||"")!==(next.originalResult||"") || (previous?.notes||"")!==(next.notes||"") || (previous?.discoveries||"")!==(next.discoveries||"") || (previous?.decisions||"")!==(next.decisions||"") || (previous?.directions||"")!==(next.directions||"") || (previous?.actionPlan||"")!==(next.actionPlan||"")) {
+      if(previous && ((previous.originalResult||"")!==(next.originalResult||"") || (previous.notes||"")!==(next.notes||"") || (previous.discoveries||"")!==(next.discoveries||"") || (previous.decisions||"")!==(next.decisions||"") || (previous.directions||"")!==(next.directions||"") || (previous.actionPlan||"")!==(next.actionPlan||""))) {
         await addDoc(versionsRef(activeId), { snapshot: {title:previous.title, originalResult:previous.originalResult, notes:previous.notes, discoveries:previous.discoveries, decisions:previous.decisions, directions:previous.directions, actionPlan:previous.actionPlan}, createdAt:serverTimestamp() });
       }
       const local={...next,id:activeId,catalogPlaceholder:false,createdAt:previous?.createdAt||new Date(),updatedAt:new Date()};
-      entries=entries.filter(e=>e.id!==activeId);entries.unshift(local);activeDraft=local;renderList();
+      entries=entries.filter(e=>e.id!==activeId);entries.unshift(local);activeDraft=local;renderEditor(local);renderList();
       const state=editor.querySelector("[data-pv-save-state]");if(state)state.textContent="Salvo na nuvem · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
       say(manual?"Registro salvo com sucesso.":"Alterações salvas automaticamente.");
     } catch(error){console.error("[Meu Cofre] Falha ao salvar:",error);say("Não foi possível salvar. Verifique sua conexão e tente novamente.");const state=editor.querySelector("[data-pv-save-state]");if(state)state.textContent="Falha no salvamento · suas alterações continuam nesta tela.";}
