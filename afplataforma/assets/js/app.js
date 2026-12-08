@@ -25,7 +25,7 @@ import {
   onAfterNavigate,
   getCurrentView,
   esc
-} from "./navigation.js?v=20261127-cadastro-v1";
+} from "./navigation.js?v=legacy-phases-20261208-1";
 import { MODULES } from "../../data/modules.js";
 import { getUserProfile, saveUserProfile } from "../../firebase/firestore.js";
 import { t } from "../../data/translations.js";
@@ -34,7 +34,7 @@ import { renderCallView, bindCallControls, forceStopMedia, bindPersistentCallUI,
 import { startPresence, stopPresence } from "./presence.js";
 import { bindTeleprompterUI, closeTeleprompter } from "./teleprompter.js";
 import { renderComplementarHome, renderComplementarApp } from "./complementar.js?v=vision1";
-import { renderAccessAdminPanel, bindAccessAdmin } from "./access-admin.js?v=rt14";
+import { renderAccessAdminPanel, bindAccessAdmin } from "./access-admin.js?v=legacy-phases-20261208-1";
 import { renderSessoesAccess, bindSessoesAccess } from "./sessoes-access.js?v=1";
 import { renderQuitei, bindQuitei } from "./quitei.js";
 import { bindMaterialViewer } from "./materials.js";
