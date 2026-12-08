@@ -2,7 +2,7 @@
  * Navegação e shell UI
  * Sem import de call.js / teleprompter.js (isso quebrava o login).
  */
-import { session, isMentorSession } from "./auth.js";
+import { session, isMentorSession } from "./auth.js?v=legacy-phases-20261208-1";
 import { paintHubContext } from "./hub-context.js?v=etapa4-1";
 import { MODULES } from "../../data/modules.js";
 import { t } from "../../data/translations.js";
