@@ -199,9 +199,33 @@ service cloud.firestore {
     // Permissões individuais das cinco fases da Arquitetura de Legado.
     // Separadas de afAccess para preservar os contratos antigos do AF.
     }
+    match /legacyInvites/{email} {
+      allow get: if isAccessManager()
+        || (request.auth != null && request.auth.token.email != null
+          && request.auth.token.email.lower() == email);
+      allow list: if isAccessManager();
+      allow create, update, delete: if isAccessManager();
+    }
+
     match /legacyAccess/{uid} {
       allow read: if request.auth != null
         && (request.auth.uid == uid || isAfMentor() || isAccessManager());
+      // Primeiro vínculo: somente a própria conta, com convite ativo e Fase 1 como único acesso.
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/legacyInvites/$(request.auth.token.email.lower()))
+        && get(/databases/$(database)/documents/legacyInvites/$(request.auth.token.email.lower())).data.active == true
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.phases is map
+        && request.resource.data.phases.keys().hasAll(["phase01", "phase02", "phase03", "phase04", "phase05"])
+        && request.resource.data.phases.keys().hasOnly(["phase01", "phase02", "phase03", "phase04", "phase05"])
+        && request.resource.data.phases.phase01 == true
+        && request.resource.data.phases.phase02 == false
+        && request.resource.data.phases.phase03 == false
+        && request.resource.data.phases.phase04 == false
+        && request.resource.data.phases.phase05 == false
+        && request.resource.data.updatedBy == request.auth.uid;
       allow create, update: if isAccessManager()
         && request.resource.data.phases is map
         && request.resource.data.phases.keys().hasAll(["phase01", "phase02", "phase03", "phase04", "phase05"])
@@ -211,6 +235,7 @@ service cloud.firestore {
         && request.resource.data.phases.phase03 is bool
         && request.resource.data.phases.phase04 is bool
         && request.resource.data.phases.phase05 is bool
+        && request.resource.data.phases.phase01 == true
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if false;
     }
