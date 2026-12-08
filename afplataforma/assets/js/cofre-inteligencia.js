@@ -162,7 +162,7 @@ export function bindPromptVault(root) {
   };
   root.addEventListener("click",async event=>{
     const open=event.target.closest("[data-pv-open]");if(open){if(saveTimer)clearTimeout(saveTimer);await persist(false);openEntry(open.dataset.pvOpen);return;}
-    if(event.target.closest("[data-pv-new]")){await createEntry();return;}
+    if(event.target.closest("[data-pv-new]")){if(saveTimer)clearTimeout(saveTimer);await persist(false);await createEntry();return;}
     if(event.target.closest("[data-pv-save]")){await persist(true);return;}
     if(event.target.closest("[data-pv-delete]")){await deleteActive();return;}
     if(event.target.closest("[data-pv-versions]")){await loadVersions();return;}
