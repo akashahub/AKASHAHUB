@@ -138,6 +138,74 @@ export async function saveUserProfile(uid, profile = {}) {
   }
 }
 
+export function normalizeAccessEmail(email) {
+  return String(email || "").trim().toLowerCase();
+}
+
+export async function getLegacyAccessForUser(user) {
+  if (!user?.uid) return null;
+  const accessRef = doc(db, "legacyAccess", user.uid);
+  const current = await getDoc(accessRef);
+  if (current.exists()) return current.data() || {};
+  const email = normalizeAccessEmail(user.email);
+  if (!email) return null;
+  const invite = await getDoc(doc(db, "legacyInvites", email));
+  if (!invite.exists() || invite.data()?.active !== true) return null;
+  const phases = { phase01: true, phase02: false, phase03: false, phase04: false, phase05: false };
+  await setDoc(accessRef, {
+    email, phases, source: "mentor_invite",
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), updatedBy: user.uid
+  });
+  return { email, phases, source: "mentor_invite" };
+}
+
+export async function addLegacyInvite(email) {
+  const normalized = normalizeAccessEmail(email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw new Error("Informe um e-mail válido.");
+  try {
+    await setDoc(doc(db, "legacyInvites", normalized), {
+      email: normalized, active: true, invitedBy: actorUid(),
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    }, { merge: true });
+    return { email: normalized, active: true };
+  } catch (e) { mapAfError(e); }
+}
+
+export async function removeLegacyInvite(email) {
+  const normalized = normalizeAccessEmail(email);
+  if (!normalized) return;
+  try { await deleteDoc(doc(db, "legacyInvites", normalized)); }
+  catch (e) { mapAfError(e); }
+}
+
+export function listenLegacyInvites(onRows, onErr) {
+  return onSnapshot(collection(db, "legacyInvites"), (snap) => {
+    const rows = snap.docs.map((d) => ({ email: d.id, ...(d.data() || {}) }))
+      .filter((row) => row.active !== false)
+      .sort((a, b) => String(a.email).localeCompare(String(b.email)));
+    onRows(rows);
+  }, onErr);
+}
+
+export async function updateLegacyPhaseAccess(uid, phases) {
+  if (!uid) throw new Error("Usuário não encontrado.");
+  const clean = {
+    phase01: true, phase02: phases?.phase02 === true,
+    phase03: phases?.phase03 === true, phase04: phases?.phase04 === true,
+    phase05: phases?.phase05 === true
+  };
+  try {
+    await setDoc(doc(db, "legacyAccess", uid), {
+      phases: clean, updatedAt: serverTimestamp(), updatedBy: actorUid()
+    }, { merge: true });
+    await addDoc(collection(db, "accessAudit"), {
+      actorUid: actorUid(), targetUid: uid, action: "legacy_phases_updated",
+      phases: clean, createdAt: serverTimestamp()
+    });
+    return { uid, phases: clean };
+  } catch (e) { mapAfError(e); }
+}
+
 export async function getAfAccess(uid) {
   if (!uid) return null;
   try {
@@ -466,6 +534,7 @@ export function listenAfAccessBoard(onRows, onErr) {
   let reqs = [];
   let accessMap = {};
   let usersMap = {};
+  let legacyMap = {};
 
   function emit() {
     const byUid = {};
@@ -479,6 +548,7 @@ export function listenAfAccessBoard(onRows, onErr) {
         lastAttemptMs: r.lastAttemptMs || 0,
         request: r,
         access: accessMap[r.uid] || null,
+        legacyAccess: legacyMap[r.uid] || null,
         modulesOn: countAfModules(accessMap[r.uid]?.modules)
       };
     });
@@ -504,6 +574,7 @@ export function listenAfAccessBoard(onRows, onErr) {
           lastAttemptMs: 0,
           request: null,
           access: acc,
+          legacyAccess: legacyMap[uid] || null,
           modulesOn: countAfModules(acc?.modules)
         };
       }
@@ -541,10 +612,17 @@ export function listenAfAccessBoard(onRows, onErr) {
     emit();
   }, () => {});
 
+  const u4 = onSnapshot(collection(db, "legacyAccess"), (snap) => {
+    legacyMap = {};
+    snap.forEach((d) => { legacyMap[d.id] = d.data() || {}; });
+    emit();
+  }, onErr);
+
   return () => {
     try { u1(); } catch (e) {}
     try { u2(); } catch (e) {}
     try { u3(); } catch (e) {}
+    try { u4(); } catch (e) {}
   };
 }
 
