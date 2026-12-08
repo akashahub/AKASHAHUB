@@ -82,7 +82,6 @@ function buildSessionFromUser(user, access, legacyAccess, mode = "firebase") {
     ? { phase01: true, phase02: true, phase03: true, phase04: true, phase05: true }
     : {});
   if (phases.phase01 !== true) return { denied: true, reason: "no_af_access" };
-  const afApproved = oldAfActive;
 
   return {
     mode,
