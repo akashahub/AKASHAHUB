@@ -279,7 +279,7 @@ function paintList() {
     } else if (st === "paused") {
       actions = `<button type="button" class="tool-btn" data-af="reactivate" data-uid="${esc(u.uid)}">Reativar Fase 3</button>
         <button type="button" class="tool-btn" data-af="mods" data-uid="${esc(u.uid)}">Fase 3 · Gerenciar</button>
-        <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
+        <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear Fase 3</button>`;
     } else if (st === "blocked") {
       actions = `<button type="button" class="tool-btn" data-af="pending" data-uid="${esc(u.uid)}">Deixar pendente</button>`;
     } else if (st === "denied") {
@@ -287,7 +287,7 @@ function paintList() {
         <button type="button" class="tool-btn" data-af="pending" data-uid="${esc(u.uid)}">Deixar pendente</button>
         <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
     } else {
-      actions = `<button type="button" class="tool-btn" data-af="grant" data-uid="${esc(u.uid)}">Liberar acesso</button>
+      actions = `<button type="button" class="tool-btn" data-af="grant" data-uid="${esc(u.uid)}">Liberar Fase 3</button>
         <button type="button" class="tool-btn" data-af="deny" data-uid="${esc(u.uid)}">Negar Fase 3</button>
         <button type="button" class="tool-btn" data-af="pending" data-uid="${esc(u.uid)}">Pendente</button>
         <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
