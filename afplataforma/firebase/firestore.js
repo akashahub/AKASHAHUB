@@ -547,6 +547,7 @@ export function listenAfAccessBoard(onRows, onErr) {
         photo: r.photo || "",
         status: r.status || "pending",
         lastAttemptMs: r.lastAttemptMs || 0,
+        provider: r.provider || "",
         request: r,
         access: accessMap[r.uid] || null,
         legacyAccess: legacyMap[r.uid] || null,
