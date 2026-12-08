@@ -27,7 +27,7 @@ import {
   esc
 } from "./navigation.js?v=legacy-phases-20261208-1";
 import { MODULES } from "../../data/modules.js";
-import { getUserProfile, saveUserProfile } from "../../firebase/firestore.js";
+import { getUserProfile, saveUserProfile } from "../../firebase/firestore.js?v=legacy-phases-20261208-1";
 import { t } from "../../data/translations.js";
 import { renderToolsView, openTool, closeToolsModal, bindToolPanelUI } from "./tools.js?v=rt50";
 import { renderCallView, bindCallControls, forceStopMedia, bindPersistentCallUI, onCallNavigate } from "./call.js?v=login-safe-20261118";
