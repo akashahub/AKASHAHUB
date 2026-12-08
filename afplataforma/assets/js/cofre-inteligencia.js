@@ -192,6 +192,7 @@ export function bindPromptVaultCapture(root) {
     const trigger=event.target.closest("[data-pv-open-capture]");
     if(!trigger)return;
     const id=trigger.dataset.promptId||"", title=trigger.dataset.promptTitle||"Resultado de prompt", type=trigger.dataset.promptType||"capability";
+    const suggestedCategory=/trajetória|carreira|currículo/i.test(title)?"Trajetória Pessoal e Profissional":/essência|identidade/i.test(title)?"Essência e Identidade":"Conhecimentos Gerais";
     const promptArea=trigger.dataset.promptArea ? root.querySelector(trigger.dataset.promptArea) : null;
     const promptText=promptArea?.value||"";
     const existing=root.querySelector("#pvCaptureModal");existing?.remove();
