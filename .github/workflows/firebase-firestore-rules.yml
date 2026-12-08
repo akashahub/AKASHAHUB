@@ -29,13 +29,36 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Create and publish Firestore rules through Rules API
+        env:
+          PROJECT_ID: hub-akasha
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACCESS_TOKEN="$(gcloud auth print-access-token)"
 
-      - name: Install Firebase CLI
-        run: npm install --global firebase-tools
+          RULESET_PAYLOAD="$(jq -n --rawfile rules afplataforma/firestore.rules '{source:{files:[{name:"firestore.rules",content:$rules}]}}')"
+          RULESET_RESPONSE="$(curl --fail-with-body --silent --show-error \
+            -X POST \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data "${RULESET_PAYLOAD}" \
+            "https://firebaserules.googleapis.com/v1/projects/${PROJECT_ID}/rulesets")"
 
-      - name: Deploy Firestore rules only
-        run: firebase deploy --only firestore:rules --project hub-akasha --non-interactive
+          RULESET_NAME="$(printf '%s' "${RULESET_RESPONSE}" | jq -r '.name // empty')"
+          if [[ -z "${RULESET_NAME}" ]]; then
+            echo "A API não retornou o nome do ruleset:"
+            printf '%s\n' "${RULESET_RESPONSE}"
+            exit 1
+          fi
+
+          RELEASE_NAME="projects/${PROJECT_ID}/releases/cloud.firestore"
+          RELEASE_PAYLOAD="$(jq -n --arg name "${RELEASE_NAME}" --arg ruleset "${RULESET_NAME}" '{name:$name,rulesetName:$ruleset}')"
+          curl --fail-with-body --silent --show-error \
+            -X PATCH \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data "${RELEASE_PAYLOAD}" \
+            "https://firebaserules.googleapis.com/v1/${RELEASE_NAME}?updateMask=rulesetName"
+
+          echo "Firestore rules publicadas: ${RULESET_NAME}"
