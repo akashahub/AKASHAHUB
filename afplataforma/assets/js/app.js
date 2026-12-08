@@ -78,8 +78,8 @@ import {
   renderHubConfig
 } from "./hub-shell.js?v=20261127-cadastro-v1";
 import { bindHubDossie } from "./hub-dossie.js?v=dossier-cadastro-20261127-v1";
-import { renderMasterPromptMap, bindMasterPromptMap } from "./biblioteca-prompts.js?v=20261127-cadastro-v1";
-import { bindPhasePromptAccess } from "./biblioteca-prompts.js?v=20261127-cadastro-v1";
+import { renderMasterPromptMap, bindMasterPromptMap } from "./biblioteca-prompts.js?v=cofre-20261208-v1";
+import { bindPhasePromptAccess } from "./biblioteca-prompts.js?v=cofre-20261208-v1";
 import { renderVisionStudio, bindVisionStudio } from "./vision-studio.js?v=1";
 import { renderCadastroInteligente, bindCadastroInteligente, maybePromptCadastroInteligente } from "./cadastro-inteligente.js?v=20261127-cadastro-v1";
 import { renderDiarioProducao, bindDiarioProducao } from "./diario-producao.js?v=1";
