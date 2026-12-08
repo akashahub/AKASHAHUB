@@ -12,7 +12,7 @@ import {
   logout,
   enterDemo,
   isMentorSession
-} from "./auth.js";
+} from "./auth.js?v=legacy-phases-20261208-1";
 import {
   buildNav,
   navigate,
