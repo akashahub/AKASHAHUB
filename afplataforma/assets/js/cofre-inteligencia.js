@@ -130,6 +130,7 @@ export function bindPromptVault(root) {
     saving=true;
     try {
       const next=readDraft(), previous=entries.find(e=>e.id===activeId);
+      if(!previous && !(next.originalResult||"").trim() && !(next.notes||"").trim() && !(next.discoveries||"").trim() && !(next.decisions||"").trim() && !(next.directions||"").trim() && !(next.actionPlan||"").trim() && !(next.promptText||"").trim()) { say("Cole o resultado do prompt antes de salvar esta ficha."); saving=false; return; }
       const changed = JSON.stringify({...previous, id:undefined}) !== JSON.stringify({...next, id:undefined});
       if(!changed){say("Tudo salvo.");saving=false;return;}
       const { id: ignoredId, ...payload } = next;
