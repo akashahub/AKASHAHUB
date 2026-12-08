@@ -514,6 +514,7 @@ export async function registerAfLoginAttempt(user) {
     email: user.email || "",
     name: user.displayName || (user.email ? String(user.email).split("@")[0] : "") || "",
     photo: user.photoURL || "",
+    provider: user.providerData?.[0]?.providerId || "password",
     lastAttemptAt: serverTimestamp(),
     lastAttemptMs: now
   };
