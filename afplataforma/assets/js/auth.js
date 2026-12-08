@@ -11,7 +11,7 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { auth, MENTOR_UID, DEV_MODE, isDemoEnabled, isMentorIdentity } from "../../firebase/firebase-config.js";
-import { getAfAccess, getLegacyAccessForUser, registerAfLoginAttempt } from "../../firebase/firestore.js";
+import { getAfAccess, getLegacyAccessForUser, registerAfLoginAttempt } from "../../firebase/firestore.js?v=legacy-phases-20261208-1";
 import { defaultModulesMap } from "../../data/modules.js";
 import { Store } from "./storage.js";
 
