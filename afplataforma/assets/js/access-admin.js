@@ -2,7 +2,7 @@
  * Gestão de acessos AF — interface.
  * Segurança real = Firestore Rules.
  */
-import { session } from "./auth.js";
+import { session } from "./auth.js?v=legacy-phases-20261208-1";
 import { MENTOR_UID, isMentorIdentity } from "../../firebase/firebase-config.js";
 import {
   listenAfAccessBoard,
