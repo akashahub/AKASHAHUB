@@ -202,6 +202,7 @@ const PAGES = {
       <div class="grid">
         <a class="card" href="/afplataforma/?view=cadastro-inteligente"><div class="when">Origem · Fase 1</div><h3>Meu Perfil 360°</h3><p>Revise trajetória, experiências, competências, formação, idiomas, disponibilidade, mobilidade e objetivos profissionais.</p></a>
         <a class="card" href="/afplataforma/"><div class="when">Inteligência · Biblioteca</div><h3>Currículo por vaga</h3><p>Abra a Biblioteca de Prompts e utilize a receita Currículo Estratégico por Vaga com seu perfil como contexto.</p></a>
+        <a class="card" href="/afplataforma/?view=cadastro-inteligente#ciExperienceMatrix"><div class="when">Origem · Matriz-mestre</div><h3>Experiências e competências</h3><p>Organize cada emprego, trabalho autônomo, projeto, voluntariado e resultado em registros individuais reutilizáveis.</p></a>
         <a class="card" href="/afplataforma/essencia/"><div class="when">Base · Essência</div><h3>Dossiê de Essência</h3><p>Releia sua história, valores, posicionamento e direção para manter coerência com as oportunidades escolhidas.</p></a>
       </div>
       <h2>Ferramentas de currículo e apresentação</h2>
