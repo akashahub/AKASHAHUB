@@ -7,6 +7,7 @@ const COLLECTION = "users";
 const ROOT_FIELD = "afDossier";
 let dossier = emptyDossier();
 let essenceSnapshot = null;
+let activeTab = "personal";
 let activeBusinessId = null;
 let welcomeShownForUid = "";
 
@@ -208,18 +209,17 @@ function renderEssenceBridge() {
 
 function renderForm() {
   const p=dossier.personal||{};
+  const tab=(key,label)=>'<button type="button" class="ci-tab '+(activeTab===key?'is-active':'')+'" data-ci-tab="'+key+'" aria-selected="'+String(activeTab===key)+'">'+label+'</button>';
+  const panel=(key,content)=>'<div class="ci-tab-panel" data-ci-panel="'+key+'" '+(activeTab===key?'':'hidden')+' >'+content+'</div>';
   return '<div class="ci-shell"><div class="ci-hero"><span class="ci-kicker">AKASHA HUB · PERFIL 360° · FASE 1</span><h2>Sua base de desenvolvimento</h2><p>Um cadastro central para organizar quem você é, sua trajetória profissional, empresas, projetos e direção de expansão. Preencha aos poucos; cada área alimenta as próximas fases.</p><div class="ci-meta"><span>Conta: '+esc(session.email||"")+'</span><span>Privado por padrão</span><span>Fonte central: Perfil 360°</span></div></div>'+
     progressMarkup()+
     '<nav class="ci-tabs" aria-label="Áreas do Perfil 360°">'+
-      '<button type="button" class="ci-tab is-active" data-ci-tab="personal" aria-selected="true">Pessoal e carreira</button>'+
-      '<button type="button" class="ci-tab" data-ci-tab="business" aria-selected="false">Empresas e negócios</button>'+
-      '<button type="button" class="ci-tab" data-ci-tab="projects" aria-selected="false">Projetos</button>'+
-      '<button type="button" class="ci-tab" data-ci-tab="integration" aria-selected="false">Essência e integração</button>'+
+      tab("personal","Pessoal e carreira")+tab("business","Empresas e negócios")+tab("projects","Projetos")+tab("integration","Essência e integração")+
     '</nav>'+
-    '<div class="ci-tab-panel" data-ci-panel="personal"><section class="ci-panel"><div class="ci-panel-head"><div><span class="ci-kicker">IDENTIDADE PESSOAL E PROFISSIONAL</span><h3>Quem você é e como atua</h3><p>Identidade, formação, trajetória, competências, objetivos e informações para currículos e oportunidades.</p></div></div><div class="ci-fields">'+renderFields(PERSONAL_FIELDS,p,"personal")+'</div></section>'+experienceMarkup()+'</div>'+
-    '<div class="ci-tab-panel" data-ci-panel="business" hidden>'+businessMarkup()+'</div>'+
-    '<div class="ci-tab-panel" data-ci-panel="projects" hidden>'+projectsMarkup()+'</div>'+
-    '<div class="ci-tab-panel" data-ci-panel="integration" hidden>'+renderEssenceBridge()+sharingMarkup()+'</div>'+
+    panel("personal",'<section class="ci-panel"><div class="ci-panel-head"><div><span class="ci-kicker">IDENTIDADE PESSOAL E PROFISSIONAL</span><h3>Quem você é e como atua</h3><p>Identidade, formação, trajetória, competências, objetivos e informações para currículos e oportunidades.</p></div></div><div class="ci-fields">'+renderFields(PERSONAL_FIELDS,p,"personal")+'</div></section>'+experienceMarkup())+
+    panel("business",businessMarkup())+
+    panel("projects",projectsMarkup())+
+    panel("integration",renderEssenceBridge()+sharingMarkup())+
     '<div class="ci-actions"><span id="ciStatus" role="status">As alterações só serão gravadas quando você salvar.</span><div><button type="button" class="ci-btn ci-btn-muted" data-action="save-draft">Salvar rascunho</button><button type="button" class="ci-btn ci-btn-primary" data-action="complete">Concluir esta etapa</button></div></div>'+
     '<p class="ci-footnote">Seu Perfil 360° é progressivo e editável. As informações podem apoiar as Fases 2 a 5, respeitando o contexto pessoal, empresarial ou de cada projeto. Concluir esta etapa não libera automaticamente outras fases.</p></div>';
 }
@@ -282,7 +282,7 @@ export async function bindCadastroInteligente() {
   });
   root.addEventListener("click",async e=>{
     const tab=e.target.closest("[data-ci-tab]");
-    if(tab){const key=tab.dataset.ciTab;root.querySelectorAll("[data-ci-tab]").forEach(item=>{const active=item===tab;item.classList.toggle("is-active",active);item.setAttribute("aria-selected",String(active));});root.querySelectorAll("[data-ci-panel]").forEach(panel=>{panel.hidden=panel.dataset.ciPanel!==key;});return;}
+    if(tab){const key=tab.dataset.ciTab;activeTab=key;root.querySelectorAll("[data-ci-tab]").forEach(item=>{const active=item===tab;item.classList.toggle("is-active",active);item.setAttribute("aria-selected",String(active));});root.querySelectorAll("[data-ci-panel]").forEach(panel=>{panel.hidden=panel.dataset.ciPanel!==key;});return;}
     const btn=e.target.closest("[data-action]");if(!btn)return;
     const action=btn.dataset.action;
     if(action==="reload"){root.dataset.bound="";bindCadastroInteligente();return;}
