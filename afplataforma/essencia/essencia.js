@@ -306,6 +306,12 @@ function render() {
       <div class="guidance">
         <div class="eyebrow">Como usar</div>
         <p>Cada etapa tem um botão “Descobrir” com opções clicáveis e perguntas guiadas.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">CONEXÃO COM A ARQUITETURA DE LEGADO</div>
+        <h3>Seu Perfil 360°</h3>
+        <p>Conecte sua essência à sua trajetória profissional, empresas e projetos. O cadastro central organiza os dados estruturados; este espaço preserva sua narrativa, valores e propósito. O Dossiê integrado reúne a leitura das duas fontes sem duplicar respostas.</p>
+        <a class="btn" href="/afplataforma/">Abrir Arquitetura de Legado · Perfil 360°</a>
       </div>`;
   } else if (view === "historia") {
     content.innerHTML = notice + `
