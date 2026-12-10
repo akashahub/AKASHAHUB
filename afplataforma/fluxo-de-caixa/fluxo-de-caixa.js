@@ -214,7 +214,18 @@ function render() {
       <h1 class="title">Fluxo de Caixa OS</h1>
       <p class="sub">Organize entradas, saídas, saldo e projeção com clareza.</p>
       <div class="card"><div>Progresso</div><div class="progress"><span style="width:${p}%"></span></div><strong>${p}%</strong></div>
-      <div class="card"><button class="btn" data-goto="entradas">Começar</button></div>`;
+      <div class="card"><button class="btn" data-goto="entradas">Começar</button></div>
+      <section class="card" id="structuredFinanceSummary" aria-live="polite">
+        <div class="eyebrow">Núcleo financeiro · dados estruturados</div>
+        <h2 style="margin:8px 0">Visão integrada</h2>
+        <p class="sub" id="structuredFinanceStatus">Consultando Central de Rendas e Gastos Fixos…</p>
+        <div id="structuredFinanceValues" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px"></div>
+        <p class="sub" style="font-size:11px;margin-top:12px">Leitura consolidada. Os textos e registros históricos deste Fluxo de Caixa permanecem intactos.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <a class="btn secondary" href="/afplataforma/central-de-rendas/">Central de Rendas</a>
+          <a class="btn secondary" href="/afplataforma/gastos-fixos/">Gastos Fixos</a>
+        </div>
+      </section>`;
   } else if (view === "entradas") {
     content.innerHTML = notice + `
       <div class="eyebrow">Missão 1</div>
@@ -246,11 +257,54 @@ function render() {
   }
 }
 
+
+let structuredFinanceRequest = 0;
+async function loadStructuredFinanceSummary() {
+  const host = document.getElementById("structuredFinanceValues");
+  const status = document.getElementById("structuredFinanceStatus");
+  if (!host || !status || !currentUser || !db) return;
+  const requestId = ++structuredFinanceRequest;
+  status.textContent = "Consultando Central de Rendas e Gastos Fixos…";
+  try {
+    const { collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    const uid = currentUser.uid;
+    const [incomeSnap, expenseSnap] = await Promise.all([
+      getDocs(collection(db, "afTools", uid, "tools", "central-rendas", "sources")),
+      getDocs(collection(db, "afTools", uid, "tools", "gastos-fixos", "expenses"))
+    ]);
+    if (requestId !== structuredFinanceRequest || !document.getElementById("structuredFinanceValues")) return;
+    const monthly = (item) => {
+      const amount = Number(item.expectedAmount ?? item.amount ?? 0);
+      switch (item.cadence) {
+        case "daily": return amount * 30;
+        case "weekly": return amount * 52 / 12;
+        case "quarterly": return amount / 3;
+        case "yearly": return amount / 12;
+        case "one_time": return 0;
+        default: return amount;
+      }
+    };
+    const incomes = incomeSnap.docs.map(d => d.data()).filter(x => x.status === "active").reduce((sum,x) => sum + monthly(x),0);
+    const expenses = expenseSnap.docs.map(d => d.data()).filter(x => x.status === "active").reduce((sum,x) => sum + monthly(x),0);
+    const fmt = n => Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    host.innerHTML = [
+      ["Renda mensal projetada",fmt(incomes)],
+      ["Gastos fixos mensais",fmt(expenses)],
+      ["Saldo previsto parcial",fmt(incomes-expenses)]
+    ].map(([label,value]) => `<div style="padding:14px;border:1px solid var(--line);border-radius:12px;background:#ffffff08"><small style="color:var(--muted)">${label}</small><strong style="display:block;font-size:21px;margin-top:5px">${value}</strong></div>`).join("");
+    status.textContent = "Resumo calculado a partir dos registros estruturados. Despesas variáveis e recebimentos pontuais ainda não estão incluídos.";
+  } catch (error) {
+    console.warn("[AF núcleo financeiro] Resumo estruturado indisponível:", error);
+    if (requestId === structuredFinanceRequest) status.textContent = "Resumo estruturado indisponível para esta sessão. Seus dados legados continuam acessíveis normalmente.";
+  }
+}
+
 const __afRender = render;
 render = function () {
   __afRender();
   window.__AF = { data: data, discovery: (typeof DISCOVERY !== "undefined" ? DISCOVERY : null), user: (typeof currentUser !== "undefined" ? currentUser : null) };
   if (window.AfApoio) window.AfApoio.mount(window.__AF);
+  if (view === "dashboard" && currentUser && db) loadStructuredFinanceSummary();
 };
 bind();
 render();
