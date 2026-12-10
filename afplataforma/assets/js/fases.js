@@ -230,12 +230,10 @@ export function renderFase3() {
       <button class="tool-btn" type="button" data-nav="tools">Todas as ferramentas</button>
     </div>
 
-    <h3 class="section-h">Aplicativos financeiros independentes</h3>
-    <p class="notes-hint">Aplicativos desenvolvidos posteriormente e preservados como extensões da Fase 3. A Central de Rendas organiza fontes pessoais e empresariais, projeções e recebimentos realizados.</p>
+    <h3 class="section-h">Central Financeira integrada</h3>
+    <p class="notes-hint">Um único ambiente para organizar rendas, recebimentos, gastos fixos, compromissos, calendário e fluxo de caixa. Os registros existentes são preservados e consolidados sem duplicação.</p>
     <p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
-      <a class="tool-btn" href="/afplataforma/central-de-rendas/">Central de Rendas</a>
-      <a class="tool-btn" href="/afplataforma/gastos-fixos/">Gastos Fixos</a>
-      <a class="tool-btn" href="/afplataforma/fluxo-de-caixa/">Fluxo de Caixa OS</a>
+      <a class="tool-btn" href="/afplataforma/central-financeira/">Abrir Central Financeira</a>
       <a class="tool-btn" href="/afplataforma/precificacao/">Precificação</a>
       <a class="tool-btn" href="/afplataforma/indicadores-financeiros/">Indicadores Financeiros</a>
       <a class="tool-btn" href="/afplataforma/metas-financeiras/">Metas Financeiras</a>
