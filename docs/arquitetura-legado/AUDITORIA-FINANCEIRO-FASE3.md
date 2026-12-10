@@ -33,12 +33,16 @@
 2. Criar Central de Rendas como módulo independente da Fase 03.
 3. Reutilizar o caminho operacional `afTools/{uid}/tools/central-rendas`, protegido pelas regras de Fase 03 existentes.
 4. Guardar fontes e recebimentos em subcoleções separadas, cada registro com UID proprietário, escopo pessoal/empresarial, versão de schema e timestamps.
-5. Separar valores projetados de recebimentos efetivos.
-6. Não criar regras amplas nem alterar autenticação.
-7. Planejar futura leitura agregada pela Fase 05 sem duplicar os registros de origem.
+5. Guardar despesas recorrentes em `afTools/{uid}/tools/gastos-fixos/expenses`, com valor, frequência, vencimento, natureza e status.
+6. Calcular uma visão mensal normalizada no dashboard do Fluxo de Caixa por leitura das duas subcoleções. O cálculo é informativo e não representa saldo contábil completo.
+7. Separar valores projetados de recebimentos efetivos.
+8. Não criar regras amplas nem alterar autenticação.
+9. Planejar futura leitura agregada pela Fase 05 sem duplicar os registros de origem.
 
 ## Riscos e validações pendentes
 - Confirmar no Firebase Console se as regras publicadas correspondem ao arquivo versionado.
+- Testar o CRUD de Gastos Fixos e o resumo integrado com contas reais autorizadas e verificar a leitura negada para contas sem Fase 03.
+- Validar arredondamento e recorrências do resumo integrado; o saldo parcial considera apenas rendas ativas projetadas menos gastos fixos ativos.
 - Testar leitura/escrita com conta autorizada à Fase 03, conta sem acesso, mentor e usuário deslogado.
 - Validar persistência, retomada, filtros e isolamento pessoal/empresarial no navegador.
 - Confirmar como Fluxo de Caixa e demais ferramentas representam entradas, saídas e recorrências antes de sincronizar os dados entre elas.
@@ -46,4 +50,4 @@
 - A documentação do Akasha Trading continua em estado de proposta; não afirmar que o produto de trading está implementado.
 
 ## Entrega inicial
-A Central de Rendas é adicionada como app novo, sem substituir coleções, rotas, telas ou dados preexistentes. A integração bidirecional com Fluxo de Caixa e a extensão Gastos Fixos ficam para a etapa seguinte, após validar o contrato comum de dados e regras.
+A Central de Rendas e Gastos Fixos são adicionados como módulos independentes. O dashboard do Fluxo de Caixa passa a ler e consolidar os totais estruturados sem sobrescrever os quatro campos textuais históricos. Não há sincronização bidirecional nem dual-write; o resumo parcial não inclui despesas variáveis, impostos não cadastrados ou recebimentos pontuais não registrados.
