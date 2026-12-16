@@ -769,10 +769,10 @@ export function renderPhasePromptAccess(phaseId) {
     '<p class="notes-hint">Acesse os prompts no próprio percurso. Cada modelo é construído a partir da capacidade original; revise o contexto, personalize e só então envie à IA. Os aplicativos existentes continuam sendo a fonte oficial dos registros e operações.</p>' +
     '<p class="notes-hint"><strong>' + capabilities.length + '</strong> capacidades relacionadas · <strong>' + specialized.length + '</strong> receitas especializadas cadastradas nesta fase.</p>' +
     '<div class="pm-phase-prompt-list">' + capabilities.map(c =>
-      '<details style="margin:10px 0;padding:12px;border:1px solid var(--line,#39342d);border-radius:10px">' +
-      '<summary style="cursor:pointer"><strong>' + esc(c.id) + ' · ' + esc(c.title) + '</strong><small style="display:block;color:var(--muted);margin-top:4px">' + contextPill(c.contextScope) + ' · ' + esc(c.department.replace(/^[0-9]+ · /,"")) + ' · ' + esc(c.group) + '</small></summary>' +
+      '<details style="margin:10px 0;padding:12px;border:1px solid rgba(201,162,39,.28);border-radius:12px;background:rgba(24,20,34,.94);color:#f3eff8;box-shadow:0 8px 24px rgba(0,0,0,.12)">' +
+      '<summary style="cursor:pointer;display:block;color:#f7f2fb;line-height:1.5;outline-offset:4px"><strong style="color:inherit">' + esc(c.id) + ' · ' + esc(c.title) + '</strong><small style="display:block;color:#c5b9d4;margin-top:6px;font-size:clamp(11px,1.8vw,12px);line-height:1.5">' + contextPill(c.contextScope) + ' · ' + esc(c.department.replace(/^[0-9]+ · /,"")) + ' · ' + esc(c.group) + '</small></summary>' +
       '<p class="notes-hint">' + esc(c.reason) + '</p>' +
-      '<textarea data-journey-prompt="' + esc(c.id) + '" spellcheck="false" style="width:100%;min-height:260px;margin:10px 0;padding:12px;box-sizing:border-box">' + esc(applySharedContext(promptForCapability(c),c.contextScope)) + '</textarea>' +
+      '<textarea data-journey-prompt="' + esc(c.id) + '" spellcheck="false" style="display:block;width:100%;max-width:100%;min-height:260px;height:clamp(260px,42vh,520px);margin:12px 0;padding:14px;box-sizing:border-box;border:1px solid rgba(201,162,39,.32);border-radius:10px;background:#171321;color:#f5f0fa;font:500 13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;outline:none;color-scheme:dark;box-shadow:inset 0 1px 4px rgba(0,0,0,.24)">' + esc(applySharedContext(promptForCapability(c),c.contextScope)) + '</textarea>' +
       '<button class="tool-btn" type="button" data-copy-journey-prompt="' + esc(c.id) + '">Copiar prompt</button>' +
       '<span data-journey-prompt-status="' + esc(c.id) + '" role="status" aria-live="polite" style="margin-left:10px"></span>' +
       '</details>'
@@ -781,10 +781,10 @@ export function renderPhasePromptAccess(phaseId) {
       const key = "specialized-" + item.id;
       const linked = (item.capabilityIds || []).map(id => CAPABILITIES.find(c => c.id === id)).filter(Boolean);
       const linkedText = linked.length ? linked.map(c => c.id + " · " + c.title).join("; ") : "Vínculo pendente de revisão";
-      return '<details style="margin:10px 0;padding:12px;border:1px solid var(--line,#39342d);border-radius:10px">' +
-        '<summary style="cursor:pointer"><strong>' + esc(item.id) + ' · ' + esc(item.title) + '</strong><small style="display:block;color:var(--muted);margin-top:4px">' + contextPill(item.contextScope) + ' · ' + esc(item.category) + ' · Capacidades: ' + esc(linkedText) + '</small></summary>' +
+      return '<details style="margin:10px 0;padding:12px;border:1px solid rgba(201,162,39,.28);border-radius:12px;background:rgba(24,20,34,.94);color:#f3eff8;box-shadow:0 8px 24px rgba(0,0,0,.12)">' +
+        '<summary style="cursor:pointer;display:block;color:#f7f2fb;line-height:1.5;outline-offset:4px"><strong style="color:inherit">' + esc(item.id) + ' · ' + esc(item.title) + '</strong><small style="display:block;color:#c5b9d4;margin-top:6px;font-size:clamp(11px,1.8vw,12px);line-height:1.5">' + contextPill(item.contextScope) + ' · ' + esc(item.category) + ' · Capacidades: ' + esc(linkedText) + '</small></summary>' +
         '<p class="notes-hint">' + esc(item.mission) + '</p>' +
-        '<textarea data-journey-prompt="' + esc(key) + '" spellcheck="false" style="width:100%;min-height:260px;margin:10px 0;padding:12px;box-sizing:border-box">' + esc(applySharedContext(buildSpecializedPrompt(item),item.contextScope)) + '</textarea>' +
+        '<textarea data-journey-prompt="' + esc(key) + '" spellcheck="false" style="display:block;width:100%;max-width:100%;min-height:260px;height:clamp(260px,42vh,520px);margin:12px 0;padding:14px;box-sizing:border-box;border:1px solid rgba(201,162,39,.32);border-radius:10px;background:#171321;color:#f5f0fa;font:500 13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;outline:none;color-scheme:dark;box-shadow:inset 0 1px 4px rgba(0,0,0,.24)">' + esc(applySharedContext(buildSpecializedPrompt(item),item.contextScope)) + '</textarea>' +
         '<button class="tool-btn" type="button" data-copy-journey-prompt="' + esc(key) + '">Copiar prompt especializado</button>' +
         '<span data-journey-prompt-status="' + esc(key) + '" role="status" aria-live="polite" style="margin-left:10px"></span>' +
         '</details>';
