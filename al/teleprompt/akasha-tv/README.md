@@ -108,3 +108,8 @@ EP-011 a EP-020 inauguram essa camada. São pautas e ganchos-base, ainda não ro
 ## Atualização de produção — EP-003 a EP-030
 
 Foram criadas fichas individuais para EP-003 a EP-030 com roteiro falado, gancho, tese/mecanismo, direção audiovisual e publicação. O dashboard e `episodes.json` apontam para cada ficha. Status editorial: primeira versão completa para revisão, checagem final das fontes e personalização do apresentador; não significa episódio gravado ou publicado. EP-001 permanece referência externa porque o roteiro original está fora deste repositório; EP-002 segue como roteiro inicial para revisão.
+
+
+## Mapa de conexões com a Arquitetura de Legado
+
+`backend-map.html` apresenta, por episódio, a fonte, fase principal e secundária (01 Essência, 02 Império Digital, 03 Alinhamento Financeiro, 04 Expansão, 05 Legado), domínio de conhecimento, processo conectado, ativo de backend, status da relação e rota de referência. O mesmo vínculo estruturado fica em `akasha_linkage` dentro de `episodes.json`. O mapa distingue conexões conceituais de aplicações em ativos/iniciativas nomeados; não presume que funcionalidades estejam implementadas ou publicadas.
