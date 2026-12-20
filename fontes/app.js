@@ -94,12 +94,12 @@ async function loadSources(){
  catch(e){$("loadingState").classList.add("hidden");$("errorBanner").textContent="Não foi possível carregar o acervo. "+(e.code==="permission-denied"?"As regras de leitura ainda precisam ser publicadas.":e.message);$("errorBanner").classList.remove("hidden");}
 }
 function showDialog(source=null){
- $("sourceForm").reset();$("sourceId").value=source?.id||"";$("dialogTitle").textContent=source?"Editar fonte":"Adicionar fonte";$("dialogEyebrow").textContent=source?"ATUALIZAR REGISTRO":"NOVA ENTRADA";$("formMessage").textContent="";
+ const prior=$("sourceDialog").querySelectorAll(".detail-content,.detail-actions");prior.forEach(n=>n.remove());$("sourceForm").classList.remove("hidden");$("sourceForm").reset();$("sourceId").value=source?.id||"";$("dialogTitle").textContent=source?"Editar fonte":"Adicionar fonte";$("dialogEyebrow").textContent=source?"ATUALIZAR REGISTRO":"NOVA ENTRADA";$("formMessage").textContent="";
  const fields=["author","work","phase","nature","discipline","concept","application","origin","evidence","notes"];
  fields.forEach(k=>$(k).value=source?.[k]??(k==="phase"?"fase1":k==="evidence"?"Não avaliado":k==="nature"?"Acadêmica":""));
  $("links").value=(source?.links||[]).join("\n");$("sourceDialog").showModal();
 }
-function closeDialog(){$("sourceDialog").close();}
+function closeDialog(){$("sourceDialog").close();$("sourceForm").classList.remove("hidden");$("sourceDialog").querySelectorAll(".detail-content,.detail-actions").forEach(n=>n.remove());}
 async function showDetails(id){
  const s=state.sources.find(x=>x.id===id);if(!s)return;
  const links=(s.links||[]).map(safeUrl).filter(Boolean);
@@ -149,7 +149,7 @@ onAuthStateChanged(auth,async user=>{
  $("loginBtn").classList.toggle("hidden",state.admin);$("logoutBtn").classList.toggle("hidden",!user);
  $("addBtn").classList.toggle("hidden",!state.admin);
  $("accessLabel").textContent=state.admin?"Edição autorizada":user?"Acesso de leitura":"Biblioteca aberta";
- if(state.admin&&state.sources.length===0){const b=document.createElement("button");b.id="seedBtn";b.className="button button-primary";b.textContent="Carregar biblioteca inicial";b.onclick=async()=>{if(confirm("Adicionar as referências iniciais à biblioteca?")){b.disabled=true;try{await seedLibrary();}catch(e){alert("Falha na carga inicial: "+e.message);b.disabled=false;}}};$("heroBottom")?.append(b);if(!$("seedBtn")){$("addBtn").before(b);}}
+ if(state.admin&&state.sources.length===0&&!$("seedBtn")){const b=document.createElement("button");b.id="seedBtn";b.className="button button-primary";b.textContent="Carregar biblioteca inicial";b.onclick=async()=>{if(confirm("Adicionar as referências iniciais à biblioteca?")){b.disabled=true;try{await seedLibrary();b.remove();}catch(e){alert("Falha na carga inicial: "+e.message);b.disabled=false;}}};$("addBtn").before(b);}
  await loadSources();
 });
 await loadSources();
