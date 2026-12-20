@@ -48,7 +48,8 @@ function mount() {
 
   const shell = document.getElementById("appShell");
   const syncVisibility = () => {
-    const visible = !!shell?.classList.contains("show") && !isMentorSession();\n    nav.hidden = !visible;\n    document.documentElement.classList.toggle("af20-mobile-nav-visible", visible);
+    const visible = !!shell?.classList.contains("show") && !isMentorSession();
+    nav.hidden = !visible;\n    document.documentElement.classList.toggle("af20-mobile-nav-visible", visible);
   };
   if (shell) new MutationObserver(syncVisibility).observe(shell, { attributes: true, attributeFilter: ["class"] });
   syncVisibility();
