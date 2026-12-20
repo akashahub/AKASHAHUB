@@ -149,7 +149,7 @@ onAuthStateChanged(auth,async user=>{
  $("loginBtn").classList.toggle("hidden",state.admin);$("logoutBtn").classList.toggle("hidden",!user);
  $("addBtn").classList.toggle("hidden",!state.admin);
  $("accessLabel").textContent=state.admin?"Edição autorizada":user?"Acesso de leitura":"Biblioteca aberta";
- if(state.admin&&state.sources.length===0&&!$("seedBtn")){const b=document.createElement("button");b.id="seedBtn";b.className="button button-primary";b.textContent="Carregar biblioteca inicial";b.onclick=async()=>{if(confirm("Adicionar as referências iniciais à biblioteca?")){b.disabled=true;try{await seedLibrary();b.remove();}catch(e){alert("Falha na carga inicial: "+e.message);b.disabled=false;}}};$("addBtn").before(b);}
  await loadSources();
+ if(state.admin&&state.sources.length===0&&!$("seedBtn")){const b=document.createElement("button");b.id="seedBtn";b.className="button button-primary";b.textContent="Carregar biblioteca inicial";b.onclick=async()=>{if(confirm("Adicionar as referências iniciais à biblioteca?")){b.disabled=true;try{await seedLibrary();b.remove();}catch(e){alert("Falha na carga inicial: "+e.message);b.disabled=false;}}};$("addBtn").before(b);}
 });
 await loadSources();
