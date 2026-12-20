@@ -23,7 +23,7 @@ function mount() {
       #appShell.show .af20-mobile-nav button span:first-child{font:400 19px/1 system-ui,sans-serif}
       #appShell.show .af20-mobile-nav button[aria-current="page"]{background:rgba(169,130,214,.16);color:#eadcf8}
       #appShell.show .af20-mobile-nav button:focus-visible{outline:2px solid #d6b45d;outline-offset:2px}
-      #appShell.show .main{padding-bottom:86px}
+      html.af20-mobile-nav-visible #appShell.show .main{padding-bottom:86px}
     }
     @media(prefers-reduced-motion:reduce){.af20-mobile-nav *{transition:none!important}}
   `;
@@ -48,7 +48,7 @@ function mount() {
 
   const shell = document.getElementById("appShell");
   const syncVisibility = () => {
-    nav.hidden = !shell?.classList.contains("show") || isMentorSession();
+    const visible = !!shell?.classList.contains("show") && !isMentorSession();\n    nav.hidden = !visible;\n    document.documentElement.classList.toggle("af20-mobile-nav-visible", visible);
   };
   if (shell) new MutationObserver(syncVisibility).observe(shell, { attributes: true, attributeFilter: ["class"] });
   syncVisibility();
