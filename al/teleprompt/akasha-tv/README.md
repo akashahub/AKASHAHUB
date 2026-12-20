@@ -105,6 +105,6 @@ Evitar: rage bait vazio, humilhação, generalizações sobre grupos, promessas 
 EP-011 a EP-020 inauguram essa camada. São pautas e ganchos-base, ainda não roteiros aprovados. Cada uma inclui fonte inicial, ângulo e checagens para pesquisa antes da gravação.
 
 
-## Atualização de produção — EP-011 a EP-030
+## Atualização de produção — EP-003 a EP-030
 
-Foram criadas fichas individuais com roteiros falados completos, gancho, tese/mecanismo, direção audiovisual, orientação de interpretação, nota de integridade e legenda de publicação. O dashboard e `episodes.json` apontam para cada ficha. Status editorial: roteiro completo para revisão, checagem final das fontes e personalização do apresentador; não significa episódio gravado ou publicado. EP-003 a EP-010 permanecem pautas-base e ainda precisam de desenvolvimento.
+Foram criadas fichas individuais para EP-003 a EP-030 com roteiro falado, gancho, tese/mecanismo, direção audiovisual e publicação. O dashboard e `episodes.json` apontam para cada ficha. Status editorial: primeira versão completa para revisão, checagem final das fontes e personalização do apresentador; não significa episódio gravado ou publicado. EP-001 permanece referência externa porque o roteiro original está fora deste repositório; EP-002 segue como roteiro inicial para revisão.
