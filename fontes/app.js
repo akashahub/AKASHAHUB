@@ -104,6 +104,26 @@ function escapeHtml(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"
 function isAdmin(user){return !!user && (user.uid===ADMIN_UID || ADMIN_EMAILS.includes(String(user.email||"").toLowerCase()));}
 function phaseLabel(key){return phaseNames[key]||"A classificar";}
 function safeUrl(raw){try{const u=new URL(raw);return ["http:","https:"].includes(u.protocol)?u.href:null;}catch{return null;}}
+function resourceLinks(author,work=""){
+ const q=encodeURIComponent([author,work].filter(Boolean).join(" "));
+ return [
+  `https://www.youtube.com/results?search_query=${q}`,
+  `https://www.tiktok.com/search?q=${q}`,
+  `https://books.google.com/books?q=${q}`,
+  `https://scholar.google.com/scholar?q=${q}`,
+  `https://open.spotify.com/search/${q}`
+ ];
+}
+function resourceLabel(raw){
+ const u=safeUrl(raw);if(!u)return "Abrir material";
+ const host=new URL(u).hostname.replace(/^www\\./,"");
+ if(host.includes("youtube.com"))return "YouTube · vídeos, aulas e entrevistas";
+ if(host.includes("tiktok.com"))return "TikTok · vídeos curtos";
+ if(host.includes("books.google.com"))return "Google Books · livros e edições";
+ if(host.includes("scholar.google.com"))return "Google Scholar · artigos e pesquisas";
+ if(host.includes("spotify.com"))return "Spotify · podcasts e episódios";
+ return host;
+}
 function visibleSources(){
  const q=state.query.trim().toLocaleLowerCase("pt-BR");
  return state.sources.filter(s=>{
@@ -143,7 +163,7 @@ async function showDetails(id){
  const body=document.createElement("div");body.className="detail-content";
  const section=(title,value)=>{if(!value)return;const h=document.createElement("h4");h.textContent=title;const p=document.createElement("p");p.textContent=value;body.append(h,p);};
  section("Obra / referência",s.work);section("Disciplina",s.discipline);section("Conceito",s.concept);section("Aplicação na Arquitetura de Legado",s.application);section("Origem da indicação",s.origin);section("Natureza e evidência",(s.nature||"Não classificada")+" · "+(s.evidence||"Não avaliado"));section("Notas de estudo",s.notes);
- if(links.length){const h=document.createElement("h4");h.textContent="Materiais e links";const wrap=document.createElement("div");wrap.className="detail-links";links.forEach(url=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=url;wrap.append(a);});body.append(h,wrap);}
+ if(links.length){const h=document.createElement("h4");h.textContent="Materiais e links";const wrap=document.createElement("div");wrap.className="detail-links";links.forEach(url=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=resourceLabel(url);a.title=url;wrap.append(a);});body.append(h,wrap);}
  const dialog=$("sourceDialog");const form=$("sourceForm");form.classList.add("hidden");
  const old=dialog.querySelector(".detail-content");if(old)old.remove();
  const actions=document.createElement("div");actions.className="detail-actions";
@@ -177,8 +197,17 @@ $("seedBtn")?.addEventListener("click",()=>{});
 async function seedLibrary(silent=false){
  if(!state.admin)return;
  const snap=await getDocs(collection(db,"akashaSources"));if(!snap.empty){if(!silent)alert("A biblioteca já possui registros. A carga inicial foi cancelada para evitar duplicatas.");return;}
- const batch=writeBatch(db);seed.forEach(item=>{const ref=doc(collection(db,"akashaSources"));batch.set(ref,{...item,links:[],notes:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),createdBy:state.user.uid,updatedBy:state.user.uid});});
+ const batch=writeBatch(db);seed.forEach(item=>{const ref=doc(collection(db,"akashaSources"));batch.set(ref,{...item,links:(Array.isArray(item.links)&&item.links.length?item.links:resourceLinks(item.author,item.work)),notes:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),createdBy:state.user.uid,updatedBy:state.user.uid});});
  await batch.commit();await loadSources();
+}
+async function enrichExistingLinks(){
+ if(!state.admin)return;
+ const snap=await getDocs(collection(db,"akashaSources"));
+ const missing=snap.docs.filter(d=>!Array.isArray(d.data().links)||d.data().links.length===0);
+ if(!missing.length)return;
+ const batch=writeBatch(db);
+ missing.forEach(d=>{const item=d.data();batch.update(d.ref,{links:resourceLinks(item.author||"Referência",item.work||""),updatedAt:serverTimestamp(),updatedBy:state.user.uid});});
+ await batch.commit();
 }
 onAuthStateChanged(auth,async user=>{
  state.user=user;state.admin=isAdmin(user);
@@ -187,5 +216,6 @@ onAuthStateChanged(auth,async user=>{
  $("accessLabel").textContent=state.admin?"Edição autorizada":user?"Acesso de leitura":"Biblioteca aberta";
  await loadSources();
  if(state.admin&&state.sources.length===0){$("resultsMeta").textContent="Preparando "+seed.length+" referências iniciais…";try{await seedLibrary(true);}catch(e){$("errorBanner").textContent="Não foi possível carregar as referências iniciais: "+e.message;$("errorBanner").classList.remove("hidden");}}
+ else if(state.admin&&state.sources.length>0){try{await enrichExistingLinks();await loadSources();}catch(e){$("errorBanner").textContent="Não foi possível completar os links das referências: "+e.message;$("errorBanner").classList.remove("hidden");}}
 });
 await loadSources();
