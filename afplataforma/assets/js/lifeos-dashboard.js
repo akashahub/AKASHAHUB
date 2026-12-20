@@ -2,7 +2,7 @@
  * LifeOS — painel central da pessoa, do negócio e do processo de mentoria.
  * Esta camada organiza acessos existentes; não duplica nem remove ferramentas.
  */
-import { session } from "./auth.js";
+import { session, isMentorSession } from "./auth.js";
 import { esc, unlockedCount, nextModule } from "./navigation.js";
 import { MODULES } from "../../data/modules.js";
 import { Store } from "./storage.js";
@@ -218,11 +218,11 @@ export function renderLifeOsDashboard() {
   const totalModulos = MODULES.length || 7;
   const acessoPercentual = Math.round((abertos / totalModulos) * 100);
   const fases = [
-    ["fase1","01","Essência","Identidade, história, capacidades e direção.","violet","Capturar essência"],
-    ["fase2","02","Império Digital","Posicionamento, marca, ofertas e ativos digitais.","blue","Construir ativos"],
-    ["fase3","03","Alinhamento Financeiro","Fluxo, indicadores, preço e decisões.","gold","Organizar recursos"],
-    ["fase4","04","Expansão","Marketing, aquisição, vendas e escala.","teal","Planejar expansão"],
-    ["fase5","05","Legado","Cultura, patrimônio e continuidade.","crimson","Consolidar legado"]
+    ["fase1","phase01","01","Essência","Identidade, história, capacidades e direção.","violet","Capturar essência"],
+    ["fase2","phase02","02","Império Digital","Posicionamento, marca, ofertas e ativos digitais.","blue","Construir ativos"],
+    ["fase3","phase03","03","Alinhamento Financeiro","Fluxo, indicadores, preço e decisões.","gold","Organizar recursos"],
+    ["fase4","phase04","04","Expansão","Marketing, aquisição, vendas e escala.","teal","Planejar expansão"],
+    ["fase5","phase05","05","Legado","Cultura, patrimônio e continuidade.","crimson","Consolidar legado"]
   ];
   return `<div class="view active lifeos-home af20-home">
     <style>
@@ -251,7 +251,7 @@ export function renderLifeOsDashboard() {
       .af20-home .af20-section-head p{margin:4px 0 0;color:#b7adbf;font:11px/1.5 Inter,sans-serif}
       .af20-home .af20-phase-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
       .af20-home .af20-phase{display:flex;min-width:0;min-height:180px;flex-direction:column;align-items:flex-start;padding:15px;border:1px solid var(--af20-line);border-radius:15px;background:linear-gradient(160deg,#ffffff0c,#ffffff03);text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease}
-      .af20-home .af20-phase:hover{transform:translateY(-3px);border-color:var(--phase-accent)}
+      .af20-home .af20-phase:hover:not(:disabled){transform:translateY(-3px);border-color:var(--phase-accent)}\n      .af20-home .af20-phase:disabled{opacity:.56;cursor:not-allowed}\n      .af20-home .af20-phase-status{margin-top:7px;color:#b7adbf;font:700 8px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
       .af20-home .af20-phase[data-phase="violet"]{--phase-accent:#ad88db}.af20-home .af20-phase[data-phase="blue"]{--phase-accent:#65a9e9}.af20-home .af20-phase[data-phase="gold"]{--phase-accent:#d6b45d}.af20-home .af20-phase[data-phase="teal"]{--phase-accent:#54c4b0}.af20-home .af20-phase[data-phase="crimson"]{--phase-accent:#c77c91}
       .af20-home .af20-phase-num{color:var(--phase-accent);font:700 10px Inter,sans-serif;letter-spacing:.15em}
       .af20-home .af20-phase-mark{width:25px;height:25px;margin:14px 0 10px;border:1px solid color-mix(in srgb,var(--phase-accent) 55%,transparent);border-radius:9px;background:color-mix(in srgb,var(--phase-accent) 12%,transparent)}
@@ -301,9 +301,9 @@ export function renderLifeOsDashboard() {
     </section>
     <div class="af20-section-head"><h3>As cinco fases</h3><p>Cada etapa transforma uma dimensão do seu projeto em construção concreta.</p></div>
     <section class="af20-phase-grid" aria-label="Cinco fases da Arquitetura de Legado">
-      ${fases.map(([id,num,title,desc,color,action]) => `<button class="af20-phase" type="button" data-phase="${color}" data-nav="${id}" aria-label="Abrir fase ${num}: ${esc(title)}">
-        <span class="af20-phase-num">${num} / FASE</span><span class="af20-phase-mark" aria-hidden="true"></span><h4>${esc(title)}</h4><p>${esc(desc)}</p><span class="af20-phase-action">${esc(action)} ↗</span>
-      </button>`).join("")}
+      ${fases.map(([id,accessKey,num,title,desc,color,action]) => { const open = isMentorSession() || session.phases?.[accessKey] === true; return `<button class="af20-phase" type="button" data-phase="${color}" data-nav="${id}" ${open ? "" : "disabled"} aria-label="${open ? "Abrir" : "Fase aguardando liberação:"} fase ${num}: ${esc(title)}">
+        <span class="af20-phase-num">${num} / FASE</span><span class="af20-phase-mark" aria-hidden="true"></span><h4>${esc(title)}</h4><p>${esc(desc)}</p><span class="af20-phase-status">${open ? "Acesso liberado" : "Aguardando liberação"}</span><span class="af20-phase-action">${open ? esc(action) + " ↗" : "Seu mentor libera esta etapa"}</span>
+      </button>`; }).join("")}
     </section>
     <section class="af20-lower" aria-label="Organização e ferramentas complementares">
       ${renderWeeklyPlan(storedWeeklyPlan())}
