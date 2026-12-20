@@ -88,3 +88,18 @@ A sequência e os ganchos-base estão em `episodes.json`. O EP-002 possui uma pr
 
 ## Relação com o acervo anterior
 A biblioteca anterior em `/al/teleprompt/` permanece preservada. Esta central organiza a nova operação Akasha TV e aponta para o acervo existente.
+
+
+## Direção criativa — camada de provocação (EP-011 em diante)
+A Akasha TV pode adotar uma energia mais ousada, controversa e de alta retenção: teses fortes, perguntas desconfortáveis, humor afiado e ângulos inesperados. Referências são características gerais do formato provocativo de creators de comentário; não copiar voz, bordões, estrutura proprietária ou identidade de um criador específico.
+
+A polêmica precisa nascer de uma tese defensável:
+- Abrir com conflito, paradoxo ou acusação provocativa.
+- Entregar mecanismo, contexto e evidência logo depois.
+- Distinguir opinião, interpretação, metáfora e fato.
+- Apresentar a melhor objeção ou limite quando o tema exigir.
+- Fechar com uma virada, consequência ou pergunta que continue na cabeça.
+
+Evitar: rage bait vazio, humilhação, generalizações sobre grupos, promessas absolutas, pseudo-ciência e estatísticas sem fonte. Não transformar um gancho provocativo em conclusão factual sem sustentação.
+
+EP-011 a EP-020 inauguram essa camada. São pautas e ganchos-base, ainda não roteiros aprovados. Cada uma inclui fonte inicial, ângulo e checagens para pesquisa antes da gravação.
