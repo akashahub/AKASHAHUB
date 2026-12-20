@@ -359,8 +359,8 @@ export function renderFase3Preco() {
 export function bindFase3Preco() {}
 
 export function renderFase4Sdr() { return pagina("4", "SDR", "", "Prospecção e qualificação.", `<p>Use o app <a href="/afplataforma/sdr-os/">SDR OS</a> para a versão completa.</p>`); }
-export function renderFase4Treinamento() { return pagina("4", "Treinamento", "", "Organização de treinamento.", `<p>Em evolução.</p>`); }
-export function renderFase4Closers() { return pagina("4", "Closers", "", "Fechamento e conversão.", `<p>Em evolução.</p>`); }
+export function renderFase4Treinamento() { return pagina("4", "Treinamento de vendedores", "", "Etapa planejada; a ferramenta ainda não está disponível para uso operacional.", `<div class="notes-hint" role="status"><strong>Em estruturação.</strong> Esta área ainda não registra treinamentos, avaliações ou progresso. Não trate esta tela como ferramenta ativa. O conteúdo será liberado quando o fluxo de formação estiver implementado.</div>`); }
+export function renderFase4Closers() { return pagina("4", "Closers OS", "", "Etapa planejada; o ambiente de condução e fechamento ainda não está disponível.", `<div class="notes-hint" role="status"><strong>Em estruturação.</strong> Esta área ainda não oferece pipeline, registro de calls ou acompanhamento de conversão. Não registre dados comerciais nesta tela. O acesso será liberado quando o fluxo estiver implementado.</div>`); }
 export function renderFase4Depende() { return pagina("4", "O que depende do fundador", "", "Mapeie dependências.", `<p>Use o app <a href="/afplataforma/dependencias-fundador/">Dependências do Fundador</a> para a versão completa.</p>`); }
 export function bindFase4Depende() {}
 export function renderFase4Divulga() { return pagina("4", "Divulgação", "", "Planejamento de divulgação.", `<p>Use o app <a href="/afplataforma/divulgacao/">Divulgação e Presença</a> para a versão completa.</p>`); }
