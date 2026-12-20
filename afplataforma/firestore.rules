@@ -1153,11 +1153,12 @@ service cloud.firestore {
     // BIBLIOTECA PÚBLICA DE FONTES AKASHA — leitura aberta, edição exclusiva da equipe mentor.
     match /akashaSources/{sourceId} {
       allow read: if true;
-      allow create, update, delete: if isAfMentor()
+      allow create, update: if isAfMentor()
         && request.resource.data.author is string
         && request.resource.data.author.size() <= 180
         && request.resource.data.work is string
         && request.resource.data.work.size() <= 220;
+      allow delete: if isAfMentor();
     }
 
   }
