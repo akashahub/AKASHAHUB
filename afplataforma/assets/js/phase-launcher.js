@@ -35,8 +35,8 @@ const GROUPS = [
   ["O que depende de mim","Identificar gargalos do fundador","view","fase4-depende"],
   ["Execução semanal","Organizar a execução","tool","execution"],
   ["SDR OS","Prospecção e qualificação","view","fase4-sdr"],
-  ["Treinamento de vendedores","Preparar equipe comercial","view","fase4-treinamento"],
-  ["Closers OS","Condução de calls e fechamento","view","fase4-closers"]
+  ["Treinamento de vendedores","Em estruturação · ainda não é uma ferramenta operacional","planned","fase4-treinamento"],
+  ["Closers OS","Em estruturação · ainda não é uma ferramenta operacional","planned","fase4-closers"]
  ]},
  {id:"fase5",icon:"⌂",title:"Fase 5 · Legado",desc:"Conhecimento, comunidade e continuidade",items:[
   ["Declaração de legado","Registrar princípios e continuidade","tool","legacy"],
@@ -69,7 +69,7 @@ style.textContent=`
 #ah-phase-close{width:38px;height:38px;border:1px solid #ddd4c3;border-radius:50%;background:#fff;color:#2a2330;font-size:24px;cursor:pointer;flex-shrink:0}
 #ah-phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ah-phase-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e4dccb;border-radius:14px;background:#fff;color:inherit;text-decoration:none;min-width:0;text-align:left;cursor:pointer;font:inherit}
-.ah-phase-item:hover{border-color:#c9a227}
+.ah-phase-item:hover{border-color:#c9a227}.ah-phase-item.is-planned{cursor:not-allowed;background:#f6f3ed;border-style:dashed;opacity:.82}.ah-phase-status{font-size:9px;letter-spacing:.1em;font-weight:750;color:#8a6d32;white-space:nowrap}
 .ah-phase-item .ico{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;border-radius:11px;background:#f4edda;color:#80611b;font-size:20px}
 .ah-phase-item strong{display:block;font-size:14px;font-weight:650}
 .ah-phase-item small{display:block;color:#756d79;font-size:12px;margin-top:3px;line-height:1.35}
@@ -98,6 +98,7 @@ function build(){
   layer.querySelector("#ah-phase-grid").innerHTML=phaseItems.map(([title,desc,type,value])=>{
    const tag=type==="url"?"a":"button";const href=type==="url"?` href="${value}"`:" type=\"button\"";
    const attrs=type==="url"?"":" data-phase-action=\""+type+"\" data-phase-value=\""+value+"\"";
+   if(type==="planned")return `<div class="ah-phase-item is-planned" aria-disabled="true"><span class="ico" aria-hidden="true">${group.icon}</span><span><strong>${title}</strong><small>${desc}</small></span><span class="ah-phase-status">EM BREVE</span></div>`;
    return `<${tag} class="ah-phase-item"${href}${attrs}><span class="ico" aria-hidden="true">${group.icon}</span><span><strong>${title}</strong><small>${desc}</small></span></${tag}>`;
   }).join("");
   layer.classList.add("is-open");
