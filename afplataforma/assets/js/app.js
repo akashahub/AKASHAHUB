@@ -61,7 +61,7 @@ import {
 import { renderAudiosPnl, bindAudiosPnl } from "./audios-pnl.js?v=rt23";
 import { renderProducaoAudiosPnl, bindProducaoAudiosPnl } from "./producao-audios-pnl.js?v=1";
 import { renderVendasCurso } from "./vendas-curso.js?v=1";
-import { renderLifeOsDashboard, bindLifeOsDashboard } from "./lifeos-dashboard.js?v=rt47";
+import { renderLifeOsDashboard, bindLifeOsDashboard } from "./lifeos-dashboard.js?v=af20-journey-1";
 import { renderArquiteturaLegado, bindArquiteturaLegado } from "./arquitetura-legado.js?v=rt46";
 import { renderCatalogoCapacidades, bindCatalogoCapacidades } from "./catalogo-capacidades.js?v=20261127-catalogo-167-1";
 import { renderAgenteIA, bindAgenteIA } from "./agente-ia.js?v=20261109-1";
