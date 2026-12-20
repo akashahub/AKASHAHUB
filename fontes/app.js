@@ -116,7 +116,7 @@ function resourceLinks(author,work=""){
 }
 function resourceLabel(raw){
  const u=safeUrl(raw);if(!u)return "Abrir material";
- const host=new URL(u).hostname.replace(/^www\\./,"");
+ const host=new URL(u).hostname.replace(/^www\./,"");
  if(host.includes("youtube.com"))return "YouTube · vídeos, aulas e entrevistas";
  if(host.includes("tiktok.com"))return "TikTok · vídeos curtos";
  if(host.includes("books.google.com"))return "Google Books · livros e edições";
