@@ -1123,5 +1123,32 @@ service cloud.firestore {
         && request.resource.data.mediaUrl.size() <= 1000;
     }
 
+    // BIBLIOTECA AKASHA — FONTES E REFERÊNCIAS
+    // Leitura pública do catálogo; escrita restrita à equipe mentora AF.
+    match /knowledgeSources/{sourceId} {
+      allow read: if true;
+      allow create, update: if isAfMentor()
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 240
+        && request.resource.data.author is string
+        && request.resource.data.author.size() <= 180
+        && request.resource.data.discipline is string
+        && request.resource.data.discipline.size() <= 160
+        && request.resource.data.phase is string
+        && request.resource.data.phase.size() <= 120
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 3000
+        && request.resource.data.application is string
+        && request.resource.data.application.size() <= 3000
+        && request.resource.data.origin is string
+        && request.resource.data.origin.size() <= 180
+        && request.resource.data.evidence is string
+        && request.resource.data.evidence.size() <= 100
+        && request.resource.data.links is list
+        && request.resource.data.links.size() <= 20;
+      allow delete: if isAfMentor();
+    }
+
   }
 }
