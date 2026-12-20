@@ -16,7 +16,7 @@ function mount() {
   if (document.getElementById("af20MobileNav")) return;
   const style = document.createElement("style");
   style.textContent = `
-    .af20-mobile-nav{display:none}
+    .af20-mobile-nav{display:none}.af20-mobile-nav[hidden]{display:none!important}
     @media(max-width:760px){
       #appShell.show .af20-mobile-nav{position:fixed;z-index:900;left:10px;right:10px;bottom:max(9px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px;border:1px solid rgba(214,180,93,.22);border-radius:17px;background:rgba(15,11,22,.94);backdrop-filter:blur(18px);box-shadow:0 12px 38px #0008}
       #appShell.show .af20-mobile-nav button{display:flex;min-width:0;min-height:51px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:11px;background:transparent;color:#a99eb4;font:600 9px Inter,sans-serif;cursor:pointer}
