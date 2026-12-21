@@ -2,7 +2,7 @@
  * LifeOS — painel central da pessoa, do negócio e do processo de mentoria.
  * Esta camada organiza acessos existentes; não duplica nem remove ferramentas.
  */
-import { session } from "./auth.js";
+import { session, isMentorSession } from "./auth.js";
 import { esc, unlockedCount, nextModule } from "./navigation.js";
 import { MODULES } from "../../data/modules.js";
 import { Store } from "./storage.js";
@@ -214,129 +214,113 @@ export function bindLifeOsDashboard() {
 export function renderLifeOsDashboard() {
   const nome = String(session.name || "").trim().split(/\s+/)[0];
   const abertos = unlockedCount();
-  const proximo = nextModule();
   const primeiroLiberado = MODULES.find((m) => session.modules[m.id]) || null;
   const totalModulos = MODULES.length || 7;
   const acessoPercentual = Math.round((abertos / totalModulos) * 100);
   const fases = [
-    ["fase1", "01", "Essência", "Identidade, história, capacidades e direção."],
-    ["fase2", "02", "Império Digital", "Posicionamento, marca, ativos e estrutura comercial."],
-    ["fase3", "03", "Alinhamento Financeiro", "Caixa, indicadores, preço, metas e decisões."],
-    ["fase4", "04", "Processos de Execução e Expansão", "Processos, responsabilidades, qualidade e crescimento sustentável."],
-    ["fase5", "05", "Legado", "Conhecimento, formação, comunidade, movimento e continuidade."]
+    ["fase1","phase01","01","Essência","Identidade, história, capacidades e direção.","violet","Capturar essência"],
+    ["fase2","phase02","02","Império Digital","Posicionamento, marca, ofertas e ativos digitais.","blue","Construir ativos"],
+    ["fase3","phase03","03","Alinhamento Financeiro","Fluxo, indicadores, preço e decisões.","gold","Organizar recursos"],
+    ["fase4","phase04","04","Expansão","Marketing, aquisição, vendas e escala.","teal","Planejar expansão"],
+    ["fase5","phase05","05","Legado","Cultura, patrimônio e continuidade.","crimson","Consolidar legado"]
   ];
-  return `<div class="view active lifeos-home">
+  return `<div class="view active lifeos-home af20-home">
     <style>
-      .lifeos-home .lifeos-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
-      .lifeos-home .lifeos-intro{max-width:760px;color:var(--muted);line-height:1.7;margin:10px 0 24px}
-      .lifeos-home .lifeos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 28px}
-      .lifeos-home .lifeos-card{border:1px solid var(--line);background:var(--bg2);padding:18px;min-height:168px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
-      .lifeos-home .lifeos-card h3{font-family:var(--font-d);font-size:1.45rem;font-weight:400}
-      .lifeos-home .lifeos-card p{color:var(--muted);font-size:12px;line-height:1.65}
-      .lifeos-home .lifeos-mark{font-size:10px;letter-spacing:.15em;color:var(--gold)}
-      .lifeos-home .lifeos-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
-      .lifeos-home .lifeos-phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;margin:14px 0 22px}
-      .lifeos-home .lifeos-phase{border:1px solid var(--line);padding:14px;background:var(--surface);cursor:pointer}
-      .lifeos-home .lifeos-phase .num{color:var(--gold);font-size:11px;letter-spacing:.12em}
-      .lifeos-home .lifeos-phase h4{font-size:13px;font-weight:500;margin:8px 0}
-      .lifeos-home .lifeos-phase p{font-size:11px;color:var(--muted);line-height:1.6}
-      .lifeos-home .lifeos-plan{margin:28px 0;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(248,244,252,.95));box-shadow:0 14px 38px rgba(30,18,40,.07)}
-      .lifeos-home .lifeos-plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
-      .lifeos-home .lifeos-plan .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
-      .lifeos-home .lifeos-plan h3{font-size:clamp(1.2rem,2.5vw,1.55rem);margin:0 0 8px}
-      .lifeos-home .lifeos-plan p{color:var(--muted);font-size:12px;line-height:1.6;margin:0}
-      .lifeos-home .lifeos-plan-count{white-space:nowrap;font-size:11px;color:#725b2d;border:1px solid rgba(185,154,74,.45);padding:7px 10px;border-radius:99px;background:rgba(226,199,119,.12)}
-      .lifeos-home .lifeos-plan-focus{display:grid;gap:7px;margin-bottom:14px}
-      .lifeos-home .lifeos-plan label{font-size:11px;color:var(--text,#29222f)}
-      .lifeos-home .lifeos-plan input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#211c29;font:inherit;font-size:13px}
-      .lifeos-home .lifeos-plan-tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-      .lifeos-home .lifeos-plan-task{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.8);min-width:0}
-      .lifeos-home .lifeos-plan-task-title{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px}
-      .lifeos-home .lifeos-plan-task-title span{font-size:10px;letter-spacing:.12em;color:var(--gold)}
-      .lifeos-home .lifeos-plan-task-meta{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px}
-      .lifeos-home .lifeos-plan-task-meta input[type=date]{max-width:100%}
-      .lifeos-home .lifeos-plan-done{display:flex!important;align-items:center;gap:8px;margin-top:2px}
-      .lifeos-home .lifeos-plan-done input{accent-color:#76509a}
-      .lifeos-home .lifeos-plan-add{display:flex;gap:8px;margin:14px 0}
-      .lifeos-home .lifeos-plan-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:#20212a}
-      .lifeos-home .lifeos-plan-task{display:flex;align-items:flex-start;gap:10px}
-      .lifeos-home .lifeos-plan-task-main{flex:1;min-width:0}
-      .lifeos-home .lifeos-plan-task.is-done [data-plan-task]{text-decoration:line-through;opacity:.65}
-      .lifeos-home .lifeos-task-remove{border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--muted);padding:0 8px}
-      .lifeos-home .lifeos-plan-empty{padding:16px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px}
-      .lifeos-home .lifeos-plan-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
-      .lifeos-home .lifeos-plan-footer p{max-width:620px}
-      .lifeos-home .lifeos-plan .tool-btn{cursor:pointer}
-      .lifeos-home .lifeos-plan .tool-btn:disabled{opacity:.6;cursor:wait}
-      .lifeos-home .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-      @media(max-width:850px){.lifeos-home .lifeos-plan-tasks{grid-template-columns:1fr}}
-      .lifeos-home .lifeos-disclosure{margin:18px 0;border:1px solid var(--line);border-radius:14px;background:var(--bg2);overflow:hidden}
-      .lifeos-home .lifeos-disclosure-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--text,#29222f)}
-      .lifeos-home .lifeos-disclosure-trigger::-webkit-details-marker{display:none}
-      .lifeos-home .lifeos-disclosure-trigger::marker{content:""}
-      .lifeos-home .lifeos-disclosure-hint{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-size:11px;font-weight:500;white-space:nowrap}
-      .lifeos-home .lifeos-disclosure[open]>.lifeos-disclosure-trigger{border-bottom:1px solid var(--line)}
-      .lifeos-home .lifeos-disclosure[open]>.lifeos-disclosure-trigger .lifeos-disclosure-hint span{transform:rotate(45deg)}
-      .lifeos-home .lifeos-disclosure-hint span{display:inline-block;font-size:17px;transition:transform .2s ease}
-      .lifeos-home .lifeos-plan-disclosure .lifeos-plan{margin:0;border:0;border-radius:0;box-shadow:none}
-      .lifeos-home .lifeos-start-disclosure{border-color:rgba(185,154,74,.3);background:linear-gradient(135deg,rgba(35,22,51,.97),rgba(17,12,27,.98))}
-      .lifeos-home .lifeos-start-disclosure>.lifeos-disclosure-trigger{color:#fff4d0}
-      .lifeos-home .lifeos-start-disclosure .lifeos-disclosure-hint{color:#e2c777}
-      .lifeos-home .lifeos-start-disclosure[open]>.lifeos-disclosure-trigger{border-color:rgba(226,199,119,.2)}
-      .lifeos-home .lifeos-start-disclosure .lifeos-start{margin:0;border:0;border-radius:0;box-shadow:none}
-      .lifeos-home .lifeos-dimensions{margin-top:22px}
-      .lifeos-home .lifeos-dimensions .lifeos-grid{padding:0 16px 16px;margin:0}
-      @media(max-width:520px){.lifeos-home .lifeos-disclosure-trigger{padding:14px;font-size:12px}}
-      .lifeos-home .lifeos-start{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.8fr);gap:20px;padding:22px;margin:22px 0 28px;border:1px solid rgba(185,154,74,.3);border-radius:18px;background:radial-gradient(ellipse at 100% 0%,rgba(130,83,177,.16),transparent 52%),linear-gradient(135deg,rgba(35,22,51,.97),rgba(17,12,27,.98));color:#f7f0ff;box-shadow:0 18px 48px rgba(31,18,46,.15)}
-      .lifeos-home .lifeos-start .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#e2c777;margin-bottom:8px}
-      .lifeos-home .lifeos-start h3{font-size:clamp(1.1rem,2.5vw,1.45rem);line-height:1.3;margin-bottom:8px;color:#fff}
-      .lifeos-home .lifeos-start p{font-size:12px;line-height:1.7;color:#d0c3df;max-width:620px}
-      .lifeos-home .lifeos-start .lifeos-actions{margin-top:14px}
-      .lifeos-home .lifeos-start .tool-btn{background:rgba(255,255,255,.08);border-color:rgba(226,199,119,.35);color:#fff4d0}
-      .lifeos-home .lifeos-start .tool-btn.primary{background:linear-gradient(135deg,#8a64b4,#624183);border-color:#c8a96a}
-      .lifeos-home .lifeos-access{align-self:center;padding:16px;border:1px solid rgba(226,199,119,.2);border-radius:14px;background:rgba(255,255,255,.045)}
-      .lifeos-home .lifeos-access .line{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#e4d9f0}
-      .lifeos-home .lifeos-access .line strong{color:#f0d58a}
-      .lifeos-home .lifeos-access .track{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 8px}
-      .lifeos-home .lifeos-access .fill{height:100%;width:var(--access,0%);border-radius:99px;background:linear-gradient(90deg,#9b74d0,#e2c777)}
-      .lifeos-home .lifeos-access small{font-size:10px;line-height:1.5;color:#bcaed0}
-      @media(max-width:680px){.lifeos-home .lifeos-start{grid-template-columns:1fr;padding:17px}.lifeos-home .lifeos-access{width:100%}}
+      .af20-home{--af20-line:rgba(220,205,235,.14);color:#f5f0fa;max-width:1240px;margin:0 auto;padding-bottom:28px}
+      .af20-home .af20-hero{position:relative;overflow:hidden;padding:clamp(22px,4vw,38px);border:1px solid var(--af20-line);border-radius:22px;background:radial-gradient(ellipse at 85% 0%,rgba(169,130,214,.22),transparent 42%),radial-gradient(ellipse at 0% 100%,rgba(214,180,93,.08),transparent 45%),linear-gradient(135deg,#171020,#0e0b15 72%);box-shadow:0 22px 65px #0004}
+      .af20-home .af20-kicker,.af20-home .af20-eyebrow{margin:0 0 10px;color:#d6b45d;font:700 10px Inter,sans-serif;letter-spacing:.19em;text-transform:uppercase}
+      .af20-home .af20-hero h2{margin:0;color:#fff;font:400 clamp(2rem,5vw,3.3rem)/1.05 'Cormorant Garamond',Georgia,serif}
+      .af20-home .af20-intro{max-width:660px;margin:13px 0 0;color:#c9bfd2;font:400 13px/1.8 Inter,sans-serif}
+      .af20-home .af20-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}
+      .af20-home .af20-pill{padding:7px 10px;border:1px solid #ffffff24;border-radius:99px;background:#ffffff08;color:#ded5e7;font:600 10px Inter,sans-serif}
+      .af20-home .af20-next{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,.7fr);gap:18px;margin:18px 0 28px;padding:22px;border:1px solid rgba(169,130,214,.28);border-radius:18px;background:linear-gradient(120deg,#231930f5,#140f1df5)}
+      .af20-home .af20-next h3{margin:0 0 7px;color:#fff;font:500 clamp(1.25rem,2.6vw,1.7rem)/1.2 'Cormorant Garamond',Georgia,serif}
+      .af20-home .af20-next p{margin:0;color:#c5bbcf;font:12px/1.7 Inter,sans-serif}
+      .af20-home .af20-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+      .af20-home .af20-primary,.af20-home .af20-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:41px;padding:0 15px;border-radius:10px;font:700 10px Inter,sans-serif;cursor:pointer}
+      .af20-home .af20-primary{border:1px solid #c8a96a;background:linear-gradient(135deg,#a982d6,#725091);color:#fff}
+      .af20-home .af20-secondary{border:1px solid #ffffff26;background:#ffffff09;color:#e5dced}
+      .af20-home .af20-access{align-self:stretch;padding:16px;border:1px solid #d6b45d30;border-radius:14px;background:#ffffff08}
+      .af20-home .af20-access-top{display:flex;justify-content:space-between;gap:10px;color:#d6ccdf;font:11px Inter,sans-serif}
+      .af20-home .af20-access-top strong{color:#e5ca86}
+      .af20-home .af20-track{height:5px;margin:13px 0 9px;overflow:hidden;border-radius:99px;background:#ffffff1a}
+      .af20-home .af20-fill{height:100%;width:var(--access,0%);background:linear-gradient(90deg,#a982d6,#d6b45d)}
+      .af20-home .af20-access small{display:block;color:#a99eb4;font:10px/1.55 Inter,sans-serif}
+      .af20-home .af20-section-head{margin:30px 0 13px}
+      .af20-home .af20-section-head h3{margin:0;color:#f5f0fa;font:500 1.7rem 'Cormorant Garamond',Georgia,serif}
+      .af20-home .af20-section-head p{margin:4px 0 0;color:#b7adbf;font:11px/1.5 Inter,sans-serif}
+      .af20-home .af20-phase-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+      .af20-home .af20-phase{display:flex;min-width:0;min-height:180px;flex-direction:column;align-items:flex-start;padding:15px;border:1px solid var(--af20-line);border-radius:15px;background:linear-gradient(160deg,#ffffff0c,#ffffff03);text-align:left;cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+      .af20-home .af20-phase:hover:not(:disabled){transform:translateY(-3px);border-color:var(--phase-accent)}
+      .af20-home .af20-phase:disabled{opacity:.56;cursor:not-allowed}
+      .af20-home .af20-phase-status{margin-top:7px;color:#b7adbf;font:700 8px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+      .af20-home .af20-phase[data-phase="violet"]{--phase-accent:#ad88db}.af20-home .af20-phase[data-phase="blue"]{--phase-accent:#65a9e9}.af20-home .af20-phase[data-phase="gold"]{--phase-accent:#d6b45d}.af20-home .af20-phase[data-phase="teal"]{--phase-accent:#54c4b0}.af20-home .af20-phase[data-phase="crimson"]{--phase-accent:#c77c91}
+      .af20-home .af20-phase-num{color:var(--phase-accent);font:700 10px Inter,sans-serif;letter-spacing:.15em}
+      .af20-home .af20-phase-mark{width:25px;height:25px;margin:14px 0 10px;border:1px solid color-mix(in srgb,var(--phase-accent) 55%,transparent);border-radius:9px;background:color-mix(in srgb,var(--phase-accent) 12%,transparent)}
+      .af20-home .af20-phase h4{margin:0;color:#f5f0fa;font:500 1.2rem/1.1 'Cormorant Garamond',Georgia,serif}
+      .af20-home .af20-phase p{margin:8px 0 13px;color:#afa5b8;font:10px/1.55 Inter,sans-serif}
+      .af20-home .af20-phase-action{margin-top:auto;color:var(--phase-accent);font:700 9px Inter,sans-serif}
+      .af20-home .af20-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.65fr);gap:12px;margin-top:22px}
+      .af20-home .af20-lower .lifeos-disclosure,.af20-home .af20-complementary{margin:0;border:1px solid var(--af20-line);border-radius:14px;background:#15101e}
+      .af20-home .af20-lower .lifeos-disclosure-trigger{color:#e9e1ef}
+      .af20-home .af20-lower .lifeos-disclosure-hint{color:#d6b45d}
+      .af20-home .af20-lower .lifeos-plan{background:transparent}
+      .af20-home .af20-lower .lifeos-plan input:not([type=checkbox]),.af20-home .af20-lower .lifeos-plan-add input{background:#0e0b15;color:#f5f0fa;border-color:var(--af20-line)}
+      .af20-home .af20-lower .lifeos-plan label{color:#d4cbdc}
+      .af20-home .af20-lower .lifeos-plan-task{background:#1b1524;border-color:var(--af20-line)}
+      .af20-home .af20-lower .lifeos-plan-footer p,.af20-home .af20-lower .lifeos-plan-empty{color:#b7adbf}
+      .af20-home .af20-complementary{padding:17px}
+      .af20-home .af20-complementary h4{margin:0 0 7px;color:#f5f0fa;font:500 1.4rem 'Cormorant Garamond',Georgia,serif}
+      .af20-home .af20-complementary p{margin:0;color:#b7adbf;font:11px/1.65 Inter,sans-serif}
+      .af20-home .af20-dimensions{margin:18px 0 0;border:1px solid var(--af20-line);border-radius:14px;background:#15101e}
+      .af20-home .af20-dimensions .lifeos-disclosure-trigger{color:#e9e1ef}
+      .af20-home .af20-dimensions .lifeos-grid{padding:0 16px 16px}
+      .af20-home button:focus-visible{outline:2px solid #d6b45d;outline-offset:3px}
+      @media(max-width:1050px){.af20-home .af20-phase-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media(max-width:680px){.af20-home .af20-next{grid-template-columns:1fr;padding:17px}.af20-home .af20-phase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.af20-home .af20-phase{min-height:170px;padding:13px}.af20-home .af20-lower{grid-template-columns:1fr}}
+      @media(max-width:390px){.af20-home .af20-phase-grid{grid-template-columns:1fr}.af20-home .af20-phase{min-height:140px}}
+      @media(prefers-reduced-motion:reduce){.af20-home *{transition:none!important}}
     </style>
-    <p class="lifeos-kicker">LifeOS · Central de comando</p>
-    <h2 class="hero-title">Estratégia. Execução. Evolução.</h2>
-    <p class="lifeos-intro">Bem-vindo${nome ? ", " + esc(nome) : ""}. Aqui você encontra seu próximo passo, os acessos liberados e as ferramentas para transformar as decisões da mentoria em execução real.</p>
-    <details class="lifeos-disclosure lifeos-start-disclosure">
-      <summary class="lifeos-disclosure-trigger"><span>Seu ponto de partida</span><span class="lifeos-disclosure-hint">Ver detalhes <span aria-hidden="true">＋</span></span></summary>
-    <section class="lifeos-start" aria-label="Comece sua jornada">
-      <div>
-        <p class="eyebrow">Seu ponto de partida</p>
-        <h3>${primeiroLiberado ? "Comece pelo módulo " + esc(primeiroLiberado.num) + " · " + esc(primeiroLiberado.title) : "Defina seu ponto de partida"}</h3>
-        <p>${primeiroLiberado
-          ? "Este módulo está liberado para sua conta. Abra o conteúdo e avance no seu ritmo. O painel mostra acessos, não presume conclusão."
-          : "Sua conta ainda não tem módulos liberados. Abra um encontro com seu mentor para combinar o ponto de partida e confirmar as próximas liberações."}</p>
-        <div class="lifeos-actions">
-          <button class="tool-btn primary" type="button" data-nav="${primeiroLiberado ? "module:" + primeiroLiberado.id : "call"}">${primeiroLiberado ? "Começar módulo " + esc(primeiroLiberado.num) : "Alinhar ponto de partida"}</button>
-          <button class="tool-btn" type="button" data-nav="modules">Ver todos os módulos</button>
-          <button class="tool-btn" type="button" data-nav="call">${primeiroLiberado ? "Preparar encontro" : "Abrir encontro com mentor"}</button>
+    <section class="af20-hero" aria-labelledby="af20Title">
+      <p class="af20-kicker">AKASHA HUB · ARQUITETURA DE LEGADO</p>
+      <h2 id="af20Title">Minha Jornada${nome ? ", " + esc(nome) : ""}</h2>
+      <p class="af20-intro">Um processo executivo para transformar essência em direção, direção em ativos e ativos em continuidade. Aqui você acompanha seu trabalho e encontra o próximo movimento.</p>
+      <div class="af20-meta"><span class="af20-pill">Processo Executivo</span><span class="af20-pill">5 fases integradas</span><span class="af20-pill">Ambiente de construção</span></div>
+    </section>
+    <section class="af20-next" aria-label="Próximo movimento">
+      <div><p class="af20-eyebrow">Seu próximo movimento</p>
+        <h3>${primeiroLiberado ? "Comece por " + esc(primeiroLiberado.title) : "Defina seu ponto de partida"}</h3>
+        <p>${primeiroLiberado ? "Este módulo está liberado para sua conta. A liberação indica acesso, não conclusão." : "Sua conta ainda não tem módulos liberados. Combine com seu mentor o ponto de partida e as próximas liberações."}</p>
+        <div class="af20-actions">
+          <button class="af20-primary" type="button" data-nav="${primeiroLiberado ? "module:" + primeiroLiberado.id : "call"}">${primeiroLiberado ? "Continuar jornada →" : "Alinhar ponto de partida →"}</button>
+          <button class="af20-secondary" type="button" data-nav="call">Preparar encontro</button>
         </div>
       </div>
-      <div class="lifeos-access">
-        <div class="line"><span>Acessos a módulos</span><strong>${abertos}/${totalModulos}</strong></div>
-        <div class="track" role="progressbar" aria-label="Percentual de módulos com acesso liberado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${acessoPercentual}"><div class="fill" style="--access:${acessoPercentual}%"></div></div>
-        <small>Este indicador mostra permissões de acesso, não conclusão de atividades ou resultados.</small>
+      <div class="af20-access"><div class="af20-access-top"><span>Módulos com acesso liberado</span><strong>${abertos}/${totalModulos}</strong></div>
+        <div class="af20-track" role="progressbar" aria-label="Percentual de módulos com acesso liberado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${acessoPercentual}"><div class="af20-fill" style="--access:${acessoPercentual}%"></div></div>
+        <small>Indicador de permissões de acesso. Não representa conclusão de atividades ou progresso total da jornada.</small>
       </div>
     </section>
-    </details>
-    ${renderWeeklyPlan(storedWeeklyPlan())}
-    <details class="lifeos-disclosure lifeos-dimensions">
+    <div class="af20-section-head"><h3>As cinco fases</h3><p>Cada etapa transforma uma dimensão do seu projeto em construção concreta.</p></div>
+    <section class="af20-phase-grid" aria-label="Cinco fases da Arquitetura de Legado">
+      ${fases.map(([id,accessKey,num,title,desc,color,action]) => { const open = isMentorSession() || session.phases?.[accessKey] === true; return `<button class="af20-phase" type="button" data-phase="${color}" data-nav="${id}" ${open ? "" : "disabled"} aria-label="${open ? "Abrir" : "Fase aguardando liberação:"} fase ${num}: ${esc(title)}">
+        <span class="af20-phase-num">${num} / FASE</span><span class="af20-phase-mark" aria-hidden="true"></span><h4>${esc(title)}</h4><p>${esc(desc)}</p><span class="af20-phase-status">${open ? "Acesso liberado" : "Aguardando liberação"}</span><span class="af20-phase-action">${open ? esc(action) + " ↗" : "Seu mentor libera esta etapa"}</span>
+      </button>`; }).join("")}
+    </section>
+    <section class="af20-lower" aria-label="Organização e ferramentas complementares">
+      ${renderWeeklyPlan(storedWeeklyPlan())}
+      <article class="af20-complementary"><p class="af20-eyebrow">Apoio transversal</p><h4>Ferramentas complementares</h4>
+        <p>Recursos de organização pessoal e execução que apoiam a jornada sem competir com as cinco fases principais.</p>
+        <div class="af20-actions"><button class="af20-secondary" type="button" data-nav="complementar">Abrir biblioteca ↗</button><button class="af20-secondary" type="button" data-nav="tools">Todas as ferramentas</button></div>
+      </article>
+    </section>
+    <details class="lifeos-disclosure af20-dimensions">
       <summary class="lifeos-disclosure-trigger"><span>As três dimensões do LifeOS</span><span class="lifeos-disclosure-hint">Explorar dimensões <span aria-hidden="true">＋</span></span></summary>
-    <div class="lifeos-grid">
-      <article class="lifeos-card"><span class="lifeos-mark">DIMENSÃO 01</span><h3>Corpo</h3><p>Energia, rotina, hábitos, sono e consistência para sustentar o que precisa ser feito.</p><div class="lifeos-actions"><button class="tool-btn" type="button" data-nav="complementar">Explorar ferramentas</button><button class="tool-btn" type="button" data-nav="tools">Abrir ferramentas</button></div></article>
-      <article class="lifeos-card"><span class="lifeos-mark">DIMENSÃO 02</span><h3>Mente</h3><p>Clareza, foco, aprendizagem, identidade, escolhas e preparação para agir com intenção.</p><div class="lifeos-actions"><button class="tool-btn" type="button" data-nav="fase1">Essência</button><button class="tool-btn" type="button" data-nav="modules">Módulos e materiais</button></div></article>
-      <article class="lifeos-card"><span class="lifeos-mark">DIMENSÃO 03</span><h3>Campo</h3><p>Aplicação no mundo real: negócio, dinheiro, posicionamento, relações, entregas e resultados.</p><div class="lifeos-actions"><button class="tool-btn" type="button" data-nav="fase2">Estratégia</button><button class="tool-btn" type="button" data-nav="af-dashboard">Dashboard AF</button><button class="tool-btn" type="button" data-nav="empresas">Empresas</button></div></article>
-    </div>
+      <div class="lifeos-grid">
+        <article class="lifeos-card"><span class="lifeos-mark">DIMENSÃO 01</span><h3>Corpo</h3><p>Energia, rotina, hábitos, sono e consistência para sustentar o que precisa ser feito.</p><div class="lifeos-actions"><button class="tool-btn" type="button" data-nav="complementar">Explorar ferramentas</button></div></article>
+        <article class="lifeos-card"><span class="lifeos-mark">DIMENSÃO 02</span><h3>Mente</h3><p>Clareza, foco, aprendizagem, identidade, escolhas e preparação para agir com intenção.</p><div class="lifeos-actions"><button class="tool-btn" type="button" data-nav="fase1">Essência</button><button class="tool-btn" type="button" data-nav="modules">Módulos e materiais</button></div></article>
+        <article class="lifeos-card"><span class="lifeos-mark">DIMENSÃO 03</span><h3>Campo</h3><p>Aplicação no mundo real: negócio, dinheiro, posicionamento, relações, entregas e resultados.</p><div class="lifeos-actions"><button class="tool-btn" type="button" data-nav="fase2">Estratégia</button><button class="tool-btn" type="button" data-nav="af-dashboard">Dashboard AF</button><button class="tool-btn" type="button" data-nav="empresas">Empresas</button></div></article>
+      </div>
     </details>
-    <h3 class="section-h">Acesso rápido</h3>
-    <div class="lifeos-actions" style="margin:0 0 28px"><button class="tool-btn" type="button" data-nav="call">Call / encontro</button><button class="tool-btn" type="button" data-nav="complementar">Ferramentas complementares</button><button class="tool-btn" type="button" data-nav="quitei">Quitei</button><button class="tool-btn" type="button" data-nav="fase3">Fase 3 · Alinhamento Financeiro</button></div>
   </div>`;
 }
