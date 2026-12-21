@@ -11,7 +11,7 @@ function lista(itens) {
 }
 
 function pagina(numero, titulo, sigla, texto, corpo) {
-  return `<div class="view active">
+  return `<div class="view active af-phase-view af-phase-${numero}" data-af-phase="${numero}">
     <p class="hero-line">Fase ${numero}${sigla ? " · " + sigla : ""}</p>
     <h2 class="hero-title">${titulo}</h2>
     <p class="hero-sub">${texto}</p>
