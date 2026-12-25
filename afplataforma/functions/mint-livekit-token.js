@@ -7,7 +7,9 @@
 const MENTOR_EMAILS = new Set(["yanfili.simon@gmail.com","plmacramo@gmail.com","sendatantrica@gmail.com","opatricksimon@gmail.com"]);
 const ROOM_BY_ACCESS = { vip: "al-vip", essential_group: "al-essential-group" };
 let jwksCache = null;
-let jwksExpiresAt = 0;\nlet firebaseAdminToken = null;\nlet firebaseAdminTokenExpiresAt = 0;
+let jwksExpiresAt = 0;
+let firebaseAdminToken = null;
+let firebaseAdminTokenExpiresAt = 0;
 
 export default {
   async fetch(req, env) {
