@@ -5,7 +5,7 @@
  */
 import { session, isMentorSession } from "./auth.js";
 import { auth, LIVEKIT_TOKEN_URL } from "../../firebase/firebase-config.js";
-import { mountAlLiveChat, unmountAlLiveChat } from "./al-live-chat.js?v=1";
+import { mountAlLiveChat, unmountAlLiveChat } from "./al-live-chat.js?v=20261225-2";
 import { getLegacyLiveRoomAccess, getAlLiveNotes, saveAlLiveNotes } from "../../firebase/firestore.js";
 
 let roomClient = null;
