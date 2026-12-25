@@ -192,12 +192,12 @@ async function getFirebaseAdminToken(env) {
   return firebaseAdminToken;
 }
 function decodePem(pem) {
-  const body = pem.replace(/-----BEGIN PRIVATE KEY-----/g, "").replace(/-----END PRIVATE KEY-----/g, "").replace(/\\s/g, "");
+  const body = pem.replace(/-----BEGIN PRIVATE KEY-----/g, "").replace(/-----END PRIVATE KEY-----/g, "").replace(/\s/g, "");
   const binary = atob(body);
   return Uint8Array.from(binary, c => c.charCodeAt(0));
 }
 async function firebaseAdminPut(env, token, path, value) {
-  const base = String(env.FIREBASE_DATABASE_URL).replace(/\\/+$/, "");
+  const base = String(env.FIREBASE_DATABASE_URL).replace(/\/+$/, "");
   const url = base + "/" + path.split("/").map(encodeURIComponent).join("/") + ".json?access_token=" + encodeURIComponent(token);
   const response = await fetch(url, {
     method: "PUT",
