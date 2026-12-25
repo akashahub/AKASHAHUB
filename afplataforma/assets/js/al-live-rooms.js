@@ -4,6 +4,7 @@
  * é determinada no Worker, nunca pelo browser.
  */
 import { session, isMentorSession } from "./auth.js";
+import { openTeleprompter } from "./teleprompter.js";
 import { auth, LIVEKIT_TOKEN_URL } from "../../firebase/firebase-config.js";
 import { mountAlLiveChat, unmountAlLiveChat } from "./al-live-chat.js?v=20261225-2";
 import { getLegacyLiveRoomAccess, getAlLiveNotes, saveAlLiveNotes } from "../../firebase/firestore.js";
@@ -60,7 +61,7 @@ function ensureStage() {
   if (document.getElementById("alLiveStage")) return;
   const stage=document.createElement("div");
   stage.className="al-live-stage";stage.id="alLiveStage";stage.hidden=true;
-  stage.innerHTML=`<div class="al-live-stage-head"><div><span class="al-live-kicker">AO VIVO</span><h3 id="alLiveRoomTitle">Sala</h3><p id="alLiveStatus">Conectando…</p></div><button type="button" class="tool-btn" id="alLiveMinimize">Minimizar</button></div>
+  stage.innerHTML=`<div class="al-live-stage-head"><div><span class="al-live-kicker">AO VIVO</span><h3 id="alLiveRoomTitle">Sala</h3><p id="alLiveStatus">Conectando…</p></div><div class="al-live-controls"><button type="button" class="tool-btn" id="alLiveTeleprompter">Teleprompter do mentor</button><button type="button" class="tool-btn" id="alLiveMinimize">Minimizar</button></div></div>
     <div class="al-live-video-grid" id="alLiveVideoGrid"></div>
     <div class="al-live-controls"><button class="tool-btn" id="alLiveMic" type="button">Microfone</button><button class="tool-btn" id="alLiveCam" type="button">Câmera</button><button class="tool-btn" id="alLiveShare" type="button">Compartilhar tela</button><button class="tool-btn" id="alLiveLeave" type="button">Sair da sala</button></div>
     <div class="al-live-notes"><label for="alLiveNotes">Notas pessoais da sessão</label><textarea id="alLiveNotes" rows="4" placeholder="Registre seus pontos, decisões e próximos passos…"></textarea><label for="alLiveScript">Roteiro / pauta</label><textarea id="alLiveScript" rows="3" placeholder="Pauta e tópicos do encontro…"></textarea><button class="tool-btn" type="button" id="alLiveSaveNotes">Salvar notas e roteiro</button><span id="alLiveNotesStatus"></span></div><div id="alLiveChat" class="al-chat-wrap"></div>`;
@@ -89,7 +90,7 @@ async function connectToRoom(roomId) {
     if(!LIVEKIT_TOKEN_URL) throw new Error("Servidor de salas não configurado.");
     const user=auth.currentUser;if(!user)throw new Error("Faça login novamente.");
     const idToken=await user.getIdToken();
-    const tokenEndpoint=String(LIVEKIT_TOKEN_URL).replace(/\\/+$/,"")+"/al";
+    const tokenEndpoint=String(LIVEKIT_TOKEN_URL).replace(/\/+$/,"")+"/al";
     const response=await fetch(tokenEndpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({room:roomId})});
     const payload=await response.json().catch(()=>({}));
     if(!response.ok||!payload.token)throw new Error(payload.error||"Não foi possível autorizar a sala.");
@@ -127,6 +128,8 @@ export function bindAlLiveRooms() {
   if(stage && stage.parentElement!==document.body)document.body.appendChild(stage);
   mini.onclick=()=>{const s=document.getElementById("alLiveStage");if(s)s.hidden=false;};
   document.querySelectorAll("[data-al-room]").forEach(btn=>btn.addEventListener("click",()=>connectToRoom(btn.dataset.alRoom)));
+  const teleprompter=document.getElementById("alLiveTeleprompter");
+  if(teleprompter){teleprompter.hidden=!isMentorSession();teleprompter.onclick=()=>openTeleprompter();}
   const minimize=document.getElementById("alLiveMinimize");if(minimize)minimize.onclick=()=>{const s=document.getElementById("alLiveStage");if(s)s.hidden=true;};
   const leave=document.getElementById("alLiveLeave");if(leave)leave.onclick=leaveRoom;
   const mic=document.getElementById("alLiveMic");if(mic)mic.onclick=async()=>{if(!roomClient)return;const enabled=!roomClient.localParticipant.isMicrophoneEnabled;await roomClient.localParticipant.setMicrophoneEnabled(enabled);};
