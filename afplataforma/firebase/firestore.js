@@ -187,6 +187,24 @@ export function listenLegacyInvites(onRows, onErr) {
   }, onErr);
 }
 
+
+/** Sala exclusiva da Arquitetura de Legado; não altera permissões do AF. */
+export async function updateLegacyLiveRoomAccess(uid, liveRoom) {
+  if (!uid) throw new Error("Usuário não encontrado.");
+  const allowed = ["", "vip", "essential_group"];
+  if (!allowed.includes(liveRoom)) throw new Error("Sala inválida.");
+  try {
+    await setDoc(doc(db, "legacyAccess", uid), {
+      liveRoom, updatedAt: serverTimestamp(), updatedBy: actorUid()
+    }, { merge: true });
+    await addDoc(collection(db, "accessAudit"), {
+      actorUid: actorUid(), targetUid: uid, action: "legacy_live_room_updated", liveRoom,
+      createdAt: serverTimestamp()
+    });
+    return { uid, liveRoom };
+  } catch (e) { mapAfError(e); }
+}
+
 export async function updateLegacyPhaseAccess(uid, phases) {
   if (!uid) throw new Error("Usuário não encontrado.");
   const clean = {
