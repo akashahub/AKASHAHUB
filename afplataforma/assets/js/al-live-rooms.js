@@ -36,21 +36,7 @@ export async function renderAlLiveRooms() {
     <p class="hero-line">ARQUITETURA DE LEGADO</p><h2 class="hero-title">Salas ao vivo</h2>
     <p class="hero-sub">${isMentorSession() ? "Acesse as duas salas para conduzir os encontros." : "Sua área de encontros e acompanhamento."}</p>
     <div class="al-live-room-grid">${cards}${empty}</div>
-    <div class="al-live-stage" id="alLiveStage" hidden>
-      <div class="al-live-stage-head"><div><span class="al-live-kicker">AO VIVO</span><h3 id="alLiveRoomTitle">Sala</h3><p id="alLiveStatus">Conectando…</p></div><button type="button" class="tool-btn" id="alLiveMinimize">Minimizar</button></div>
-      <div class="al-live-video-grid" id="alLiveVideoGrid"></div>
-      <div class="al-live-controls">
-        <button class="tool-btn" id="alLiveMic" type="button">Microfone</button>
-        <button class="tool-btn" id="alLiveCam" type="button">Câmera</button>
-        <button class="tool-btn" id="alLiveShare" type="button">Compartilhar tela</button>
-        <button class="tool-btn" id="alLiveLeave" type="button">Sair da sala</button>
-      </div>
-      <div class="al-live-notes">
-        <label for="alLiveNotes">Notas pessoais da sessão</label><textarea id="alLiveNotes" rows="4" placeholder="Registre seus pontos, decisões e próximos passos…"></textarea>
-        <label for="alLiveScript">Roteiro / pauta</label><textarea id="alLiveScript" rows="3" placeholder="Pauta e tópicos do encontro…"></textarea>
-        <button class="tool-btn" type="button" id="alLiveSaveNotes">Salvar notas e roteiro</button><span id="alLiveNotesStatus"></span>
-      </div>
-    </div>
+
   </section>`;
 }
 function injectStyles() {
@@ -69,6 +55,16 @@ function injectStyles() {
   `;
   document.head.appendChild(style);
 }
+function ensureStage() {
+  if (document.getElementById("alLiveStage")) return;
+  const stage=document.createElement("div");
+  stage.className="al-live-stage";stage.id="alLiveStage";stage.hidden=true;
+  stage.innerHTML=`<div class="al-live-stage-head"><div><span class="al-live-kicker">AO VIVO</span><h3 id="alLiveRoomTitle">Sala</h3><p id="alLiveStatus">Conectando…</p></div><button type="button" class="tool-btn" id="alLiveMinimize">Minimizar</button></div>
+    <div class="al-live-video-grid" id="alLiveVideoGrid"></div>
+    <div class="al-live-controls"><button class="tool-btn" id="alLiveMic" type="button">Microfone</button><button class="tool-btn" id="alLiveCam" type="button">Câmera</button><button class="tool-btn" id="alLiveShare" type="button">Compartilhar tela</button><button class="tool-btn" id="alLiveLeave" type="button">Sair da sala</button></div>
+    <div class="al-live-notes"><label for="alLiveNotes">Notas pessoais da sessão</label><textarea id="alLiveNotes" rows="4" placeholder="Registre seus pontos, decisões e próximos passos…"></textarea><label for="alLiveScript">Roteiro / pauta</label><textarea id="alLiveScript" rows="3" placeholder="Pauta e tópicos do encontro…"></textarea><button class="tool-btn" type="button" id="alLiveSaveNotes">Salvar notas e roteiro</button><span id="alLiveNotesStatus"></span></div>`;
+  document.body.appendChild(stage);
+}
 async function getSdk() {
   if (!sdkPromise) sdkPromise = import("https://esm.sh/livekit-client@2.15.4");
   return sdkPromise;
@@ -84,6 +80,7 @@ function addTile(identity, name, track, local=false) {
 }
 function removeTile(identity){document.getElementById("al-live-tile-"+identity)?.remove();}
 async function connectToRoom(roomId) {
+  ensureStage();
   const stage=document.getElementById("alLiveStage"); if(!stage) return;
   const roomMeta=ROOMS[roomId]; if(!roomMeta) return;
   try {
@@ -102,7 +99,7 @@ async function connectToRoom(roomId) {
     roomClient.on(sdk.RoomEvent.TrackUnsubscribed,(track,_pub,participant)=>{track.detach();});
     roomClient.on(sdk.RoomEvent.ParticipantDisconnected,p=>removeTile(p.identity));
     roomClient.on(sdk.RoomEvent.Disconnected,()=>setStatus("Você saiu da sala."));
-    await roomClient.connect(payload.url,sdk.TokenSource?payload.token:payload.token);
+    await roomClient.connect(payload.url,payload.token);
     await roomClient.localParticipant.setMicrophoneEnabled(true);
     await roomClient.localParticipant.setCameraEnabled(true);
     roomClient.localParticipant.videoTrackPublications.forEach(pub=>{if(pub.track)addTile(user.uid,user.displayName||"Você",pub.track,true);});
@@ -120,6 +117,7 @@ export function bindAlLiveRooms() {
   injectStyles();
   let mini=document.getElementById("alLiveMini");
   if(!mini){mini=document.createElement("button");mini.id="alLiveMini";mini.type="button";mini.textContent="Voltar à chamada";document.body.appendChild(mini);}
+  ensureStage();
   const stage=document.getElementById("alLiveStage");
   if(stage && stage.parentElement!==document.body)document.body.appendChild(stage);
   mini.onclick=()=>{const s=document.getElementById("alLiveStage");if(s)s.hidden=false;};
