@@ -46,6 +46,11 @@ async function secureAlFetch(req, env) {
       if (!room) return json({ error: "room_access_not_granted" }, 403, headers);
     }
     const name = String(claims.name || email || "Participante").slice(0, 80);
+    try { await provisionAlChatAccess(env, { uid, room, name, email, isMentor }); }
+    catch (error) {
+      console.error("[AL chat membership]", error?.message || error);
+      return json({ error: "chat_access_provision_failed" }, 503, headers);
+    }
     const token = await signLivekit(env, { identity: uid, room, name, isMentor });
     return json({ token, url: env.LIVEKIT_WS_URL, room }, 200, headers);
 }
