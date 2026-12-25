@@ -88,7 +88,8 @@ async function connectToRoom(roomId) {
     if(!LIVEKIT_TOKEN_URL) throw new Error("Servidor de salas não configurado.");
     const user=auth.currentUser;if(!user)throw new Error("Faça login novamente.");
     const idToken=await user.getIdToken();
-    const response=await fetch(LIVEKIT_TOKEN_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({room:roomId})});
+    const tokenEndpoint=String(LIVEKIT_TOKEN_URL).replace(/\\/+$/,"")+"/al";
+    const response=await fetch(tokenEndpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({room:roomId})});
     const payload=await response.json().catch(()=>({}));
     if(!response.ok||!payload.token)throw new Error(payload.error||"Não foi possível autorizar a sala.");
     const sdk=await getSdk(); roomClient=new sdk.Room({adaptiveStream:true,dynacast:true});
