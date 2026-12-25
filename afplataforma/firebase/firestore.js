@@ -608,6 +608,17 @@ export function listenAfAccessBoard(onRows, onErr) {
         };
       }
     });
+    Object.keys(legacyMap).forEach((uid) => {
+      if (!byUid[uid]) {
+        const u = usersMap[uid] || {};
+        byUid[uid] = {
+          uid, name: pickUserName(u, uid), email: pickUserEmail(u),
+          photo: u.photo || u.photoURL || "", status: "none", lastAttemptMs: 0,
+          request: null, access: accessMap[uid] || null, legacyAccess: legacyMap[uid] || null,
+          modulesOn: countAfModules(accessMap[uid]?.modules)
+        };
+      }
+    });
     Object.keys(usersMap).forEach((uid) => {
       if (byUid[uid]) {
         const u = usersMap[uid];
