@@ -46,6 +46,7 @@ export function buildNav() {
   const mentor = isMentorSession();
   const items = [
     { id: "dashboard", label: mentor ? "Visão geral" : "Minha jornada", ico: "◇" },
+    { id: "al-live-rooms", label: "Salas ao vivo", ico: "◉" },
     { id: "profile", label: mentor ? "Perfil" : "Meu perfil", ico: "○" },
     { id: "cadastro-inteligente", label: mentor ? "Cadastro inteligente" : "Meu cadastro", ico: "◎" },
     { id: "hub-dossie", label: mentor ? "Diagnóstico e dossiê" : "Meu dossiê", ico: "◇" }
@@ -155,6 +156,7 @@ export async function navigate(view) {
     modules: t(lang, "modules"),
     tools: t(lang, "tools"),
     call: t(lang, "call"),
+    "al-live-rooms": "Salas ao vivo",
     profile: t(lang, "profile"),
     "cadastro-inteligente": "Cadastro Inteligente",
     mentor: t(lang, "mentor"),
