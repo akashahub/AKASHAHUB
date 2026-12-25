@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker usado pela AF Plataforma e pela Arquitetura de Legado.
+  // Deploy: npx wrangler deploy --config wrangler.jsonc
+  "name": "akasha",
+  "main": "afplataforma/functions/mint-livekit-token.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "vars": {
+    "FIREBASE_API_KEY": "AIzaSyAQXJDGfsd7RgcYKm9wfuh6nOth7dWo-v4",
+    "FIREBASE_PROJECT_ID": "hub-akasha",
+    "FIREBASE_DATABASE_URL": "https://hub-akasha-default-rtdb.firebaseio.com",
+    "LIVEKIT_API_KEY": "APIfqh4ygGDin8j",
+    "LIVEKIT_WS_URL": "wss://akashahub-vlya29kl.livekit.cloud"
+  }
+}
+
+/*
+Secrets obrigatórios no Cloudflare Worker (não colocar neste arquivo):
+  LIVEKIT_API_SECRET
+  FIREBASE_CLIENT_EMAIL
+  FIREBASE_PRIVATE_KEY
+
+Cadastre/valide com:
+  npx wrangler secret put LIVEKIT_API_SECRET
+  npx wrangler secret put FIREBASE_CLIENT_EMAIL
+  npx wrangler secret put FIREBASE_PRIVATE_KEY
+
+Atenção: o código atual também exige as três credenciais Firebase Admin
+para provisionar membros e conversas privadas no Realtime Database.
+*/
