@@ -31,6 +31,7 @@ import { getUserProfile, saveUserProfile } from "../../firebase/firestore.js";
 import { t } from "../../data/translations.js";
 import { renderToolsView, openTool, closeToolsModal, bindToolPanelUI } from "./tools.js?v=rt50";
 import { renderCallView, bindCallControls, forceStopMedia, bindPersistentCallUI, onCallNavigate } from "./call.js?v=login-safe-20261118";
+import { renderAlLiveRooms, bindAlLiveRooms } from "./al-live-rooms.js?v=1";
 import { startPresence, stopPresence } from "./presence.js";
 import { bindTeleprompterUI, closeTeleprompter } from "./teleprompter.js";
 import { renderComplementarHome, renderComplementarApp } from "./complementar.js?v=vision1";
@@ -785,6 +786,7 @@ registerRenderers({
   moduleDetail: renderModuleDetail,
   tools: renderToolsView,
   call: renderCallView,
+  "al-live-rooms": renderAlLiveRooms,
   mentor: renderMentor,
   "vision-studio": renderVisionStudio,
   corpo: () => renderCorpoLazy("renderCorpoHome"),
@@ -861,6 +863,7 @@ onAfterNavigate((view) => {
   if (view === "hub-prompts") bindMasterPromptMap();
   if (view === "catalogo-capacidades") bindCatalogoCapacidades();
   if (view === "call") bindCallControls(navigate);
+  if (view === "al-live-rooms") bindAlLiveRooms();
   if (view === "fase1-jogo") bindFase1Jogo();
   if (["fase1", "fase2", "fase3", "fase4", "fase5"].includes(view)) {
     bindPhaseChecklist();
