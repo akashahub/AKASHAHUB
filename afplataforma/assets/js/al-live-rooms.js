@@ -80,6 +80,7 @@ function addTile(identity, name, track, local=false) {
 }
 function removeTile(identity){document.getElementById("al-live-tile-"+identity)?.remove();}
 async function connectToRoom(roomId) {
+  if (roomClient) await leaveRoom();
   ensureStage();
   const stage=document.getElementById("alLiveStage"); if(!stage) return;
   const roomMeta=ROOMS[roomId]; if(!roomMeta) return;
@@ -96,7 +97,7 @@ async function connectToRoom(roomId) {
     document.getElementById("alLiveVideoGrid").innerHTML="";
     stage.hidden=false;
     roomClient.on(sdk.RoomEvent.TrackSubscribed,(track,_pub,participant)=>addTile(participant.identity,participant.name||participant.identity,track));
-    roomClient.on(sdk.RoomEvent.TrackUnsubscribed,(track,_pub,participant)=>{track.detach();});
+    roomClient.on(sdk.RoomEvent.TrackUnsubscribed,(track,_pub,participant)=>{track.detach().forEach?.(el=>el.remove());});
     roomClient.on(sdk.RoomEvent.ParticipantDisconnected,p=>removeTile(p.identity));
     roomClient.on(sdk.RoomEvent.Disconnected,()=>setStatus("Você saiu da sala."));
     await roomClient.connect(payload.url,payload.token);
