@@ -194,13 +194,15 @@ export function listenLegacyInvites(onRows, onErr) {
 export async function getAlLiveNotes(uid) {
   if (!uid) return "";
   const snap = await getDoc(doc(db, "alLiveNotes", uid));
-  return snap.exists() ? String(snap.data()?.notes || "") : "";
+  const data = snap.exists() ? snap.data() || {} : {};
+  return { notes: String(data.notes || ""), script: String(data.script || "") };
 }
 export async function saveAlLiveNotes(uid, notes) {
   if (!uid) throw new Error("Usuário não encontrado.");
-  const value = String(notes || "").slice(0, 20000);
-  await setDoc(doc(db, "alLiveNotes", uid), { ownerUid: uid, notes: value, updatedAt: serverTimestamp() }, { merge: true });
-  return value;
+  const value = typeof notes === "object" && notes ? notes : { notes: String(notes || "") };
+  const clean = { notes: String(value.notes || "").slice(0, 20000), script: String(value.script || "").slice(0, 20000) };
+  await setDoc(doc(db, "alLiveNotes", uid), { ownerUid: uid, ...clean, updatedAt: serverTimestamp() }, { merge: true });
+  return clean;
 }
 
 export async function getLegacyLiveRoomAccess(uid) {
