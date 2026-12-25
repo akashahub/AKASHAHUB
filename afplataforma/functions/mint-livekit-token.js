@@ -63,6 +63,8 @@ async function legacyAfFetch(req, env) {
   const identity = String(body.identity || "").slice(0, 80);
   const room = String(body.room || "mentoria-principal").replace(/[^a-zA-Z0-9_.-]/g, "-").slice(0, 80);
   const name = String(body.name || "Participante").slice(0, 80);
+  // A rota legada do AF não pode emitir tokens para as salas privadas da AL.
+  if (room === "al-vip" || room === "al-essential-group") return Response.json({ error: "room_not_available_on_legacy_endpoint" }, { status: 403, headers });
   if (!identity) return Response.json({ error: "identity" }, { status: 400, headers });
   if (!env.LIVEKIT_API_KEY || !env.LIVEKIT_API_SECRET) return Response.json({ error: "config" }, { status: 500, headers });
   const token = await signLegacyAfLivekit(env, { identity, room, name, mentor: !!body.mentor });
