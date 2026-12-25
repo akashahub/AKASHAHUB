@@ -89,7 +89,7 @@ import { renderDiarioProducao, bindDiarioProducao } from "./diario-producao.js?v
 // não pode impedir o carregamento do login nem do restante da plataforma.
 async function renderAlLiveRoomsLazy(...args) {
   try {
-    const mod = await import("./al-live-rooms.js?v=20261225-login-isolation-1");
+    const mod = await import("./al-live-rooms.js?v=20261225-teleprompter-1");
     return await mod.renderAlLiveRooms(...args);
   } catch (error) {
     console.error("[AF Salas ao vivo] Falha ao carregar:", error);
@@ -98,7 +98,7 @@ async function renderAlLiveRoomsLazy(...args) {
   }
 }
 function bindAlLiveRoomsLazy() {
-  import("./al-live-rooms.js?v=20261225-login-isolation-1")
+  import("./al-live-rooms.js?v=20261225-teleprompter-1")
     .then((mod) => mod.bindAlLiveRooms())
     .catch((error) => console.error("[AF Salas ao vivo] Falha ao iniciar:", error));
 }
