@@ -189,6 +189,13 @@ export function listenLegacyInvites(onRows, onErr) {
 
 
 /** Sala exclusiva da Arquitetura de Legado; não altera permissões do AF. */
+
+export async function getLegacyLiveRoomAccess(uid) {
+  if (!uid) return "";
+  const snap = await getDoc(doc(db, "legacyAccess", uid));
+  return snap.exists() ? String(snap.data()?.liveRoom || "") : "";
+}
+
 export async function updateLegacyLiveRoomAccess(uid, liveRoom) {
   if (!uid) throw new Error("Usuário não encontrado.");
   const allowed = ["", "vip", "essential_group"];
