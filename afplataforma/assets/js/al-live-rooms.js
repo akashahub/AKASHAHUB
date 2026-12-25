@@ -112,6 +112,7 @@ async function connectToRoom(roomId) {
   } catch(e) { setStatus(e.message||"Falha ao conectar."); if(stage)stage.hidden=false; }
 }
 async function leaveRoom() {
+  unmountAlLiveChat();
   try { if(roomClient) await roomClient.disconnect(); } catch {}
   roomClient=null;activeRoomId="";activeRoomLabel="";
   const stage=document.getElementById("alLiveStage");if(stage)stage.hidden=true;
