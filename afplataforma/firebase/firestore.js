@@ -187,6 +187,46 @@ export function listenLegacyInvites(onRows, onErr) {
   }, onErr);
 }
 
+
+/** Sala exclusiva da Arquitetura de Legado; não altera permissões do AF. */
+
+
+export async function getAlLiveNotes(uid) {
+  if (!uid) return "";
+  const snap = await getDoc(doc(db, "alLiveNotes", uid));
+  const data = snap.exists() ? snap.data() || {} : {};
+  return { notes: String(data.notes || ""), script: String(data.script || "") };
+}
+export async function saveAlLiveNotes(uid, notes) {
+  if (!uid) throw new Error("Usuário não encontrado.");
+  const value = typeof notes === "object" && notes ? notes : { notes: String(notes || "") };
+  const clean = { notes: String(value.notes || "").slice(0, 20000), script: String(value.script || "").slice(0, 20000) };
+  await setDoc(doc(db, "alLiveNotes", uid), { ownerUid: uid, ...clean, updatedAt: serverTimestamp() }, { merge: true });
+  return clean;
+}
+
+export async function getLegacyLiveRoomAccess(uid) {
+  if (!uid) return "";
+  const snap = await getDoc(doc(db, "legacyAccess", uid));
+  return snap.exists() ? String(snap.data()?.liveRoom || "") : "";
+}
+
+export async function updateLegacyLiveRoomAccess(uid, liveRoom) {
+  if (!uid) throw new Error("Usuário não encontrado.");
+  const allowed = ["", "vip", "essential_group"];
+  if (!allowed.includes(liveRoom)) throw new Error("Sala inválida.");
+  try {
+    await setDoc(doc(db, "legacyAccess", uid), {
+      liveRoom, updatedAt: serverTimestamp(), updatedBy: actorUid()
+    }, { merge: true });
+    await addDoc(collection(db, "accessAudit"), {
+      actorUid: actorUid(), targetUid: uid, action: "legacy_live_room_updated", liveRoom,
+      createdAt: serverTimestamp()
+    });
+    return { uid, liveRoom };
+  } catch (e) { mapAfError(e); }
+}
+
 export async function updateLegacyPhaseAccess(uid, phases) {
   if (!uid) throw new Error("Usuário não encontrado.");
   const clean = {
@@ -587,6 +627,17 @@ export function listenAfAccessBoard(onRows, onErr) {
           access: acc,
           legacyAccess: legacyMap[uid] || null,
           modulesOn: countAfModules(acc?.modules)
+        };
+      }
+    });
+    Object.keys(legacyMap).forEach((uid) => {
+      if (!byUid[uid]) {
+        const u = usersMap[uid] || {};
+        byUid[uid] = {
+          uid, name: pickUserName(u, uid), email: pickUserEmail(u),
+          photo: u.photo || u.photoURL || "", status: "none", lastAttemptMs: 0,
+          request: null, access: accessMap[uid] || null, legacyAccess: legacyMap[uid] || null,
+          modulesOn: countAfModules(accessMap[uid]?.modules)
         };
       }
     });

@@ -10,6 +10,7 @@ import {
   addLegacyInvite,
   removeLegacyInvite,
   updateLegacyPhaseAccess,
+  updateLegacyLiveRoomAccess,
   grantFullAfAccess,
   pauseAfAccess,
   reactivateAfAccess,
@@ -293,6 +294,7 @@ function paintList() {
         <button type="button" class="tool-btn af-btn-warn" data-af="block" data-uid="${esc(u.uid)}">Bloquear</button>`;
     }
     actions += `<button type="button" class="tool-btn" data-af="phases" data-uid="${esc(u.uid)}">Fases 1–5</button>`;
+    actions += `<button type="button" class="tool-btn" data-af="live-room" data-uid="${esc(u.uid)}">Sala AL</button>`;
     return `<article class="af-user-card${st === "pending" ? " is-pending" : ""}" data-uid="${esc(u.uid)}">
       <div class="af-user-main">
         <div class="af-av">${esc((u.name || "?").charAt(0).toUpperCase())}</div>
@@ -340,6 +342,29 @@ function onInviteClick(event) {
   if (!button || busy) return;
   const email = button.dataset.inviteRemove;
   confirmAct({ name: email }, "Revogar convite", `Revogar a autorização de entrada de <strong>${esc(email)}</strong>? O acesso já vinculado de uma conta não será apagado.`, "Revogar", () => removeLegacyInvite(email), "Convite revogado.");
+}
+
+
+function openLiveRoomAccess(u) {
+  const current = u.legacyAccess?.liveRoom || "";
+  openModal("Sala ao vivo · " + (u.name || u.uid),
+    `<p class="notes-hint">${esc(u.email || u.uid)}</p>
+     <p class="hero-sub">Este controle pertence à Arquitetura de Legado e não altera o acesso do Alinhamento Financeiro.</p>
+     <label class="af-mod-row"><span>Permissão de sala</span>
+       <select id="alLiveRoomPick">
+         <option value="" ${current === "" ? "selected" : ""}>Sem acesso</option>
+         <option value="essential_group" ${current === "essential_group" ? "selected" : ""}>Essencial em Grupo</option>
+         <option value="vip" ${current === "vip" ? "selected" : ""}>VIP</option>
+       </select>
+     </label>`,
+    '<button class="tool-btn" type="button" id="afCancel">Cancelar</button><button class="tool-btn" type="button" id="alSaveLiveRoom">Salvar sala</button>');
+  document.getElementById("afCancel").onclick = closeModal;
+  document.getElementById("alSaveLiveRoom").onclick = () => runAction(document.getElementById("alSaveLiveRoom"), async () => {
+    const value = document.getElementById("alLiveRoomPick")?.value || "";
+    if (session.mode === "local") throw new Error("Entre com o login Firebase do mentor para salvar permissões.");
+    await updateLegacyLiveRoomAccess(u.uid, value);
+    closeModal();
+  }, "Permissão da sala atualizada.");
 }
 
 function openPhases(u) {
@@ -397,6 +422,7 @@ function onListClick(e) {
   else if (act === "reactivate") confirmAct(u, "Reativar Fase 3", `Reativar o Alinhamento Financeiro de ${esc(u.name)}?`, "Confirmar reativação", () => reactivateAfAccess(u.uid), "Fase 3 reativada.");
   else if (act === "mods") openModules(u);
   else if (act === "phases") openPhases(u);
+  else if (act === "live-room") openLiveRoomAccess(u);
 }
 
 function confirmAct(u, title, html, okLabel, fn, okMsg) {

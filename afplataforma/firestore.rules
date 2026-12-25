@@ -225,7 +225,8 @@ service cloud.firestore {
         && request.resource.data.phases.phase03 == false
         && request.resource.data.phases.phase04 == false
         && request.resource.data.phases.phase05 == false
-        && request.resource.data.updatedBy == request.auth.uid;
+        && request.resource.data.updatedBy == request.auth.uid
+        && !("liveRoom" in request.resource.data);
       allow create, update: if (isAfMentor() || isAccessManager())
         && request.resource.data.phases is map
         && request.resource.data.phases.keys().hasAll(["phase01", "phase02", "phase03", "phase04", "phase05"])
@@ -236,7 +237,8 @@ service cloud.firestore {
         && request.resource.data.phases.phase04 is bool
         && request.resource.data.phases.phase05 is bool
         && request.resource.data.phases.phase01 == true
-        && request.resource.data.updatedBy == request.auth.uid;
+        && request.resource.data.updatedBy == request.auth.uid
+        && (!("liveRoom" in request.resource.data) || request.resource.data.liveRoom in ["", "vip", "essential_group"]);
       allow delete: if false;
     }
 
@@ -248,6 +250,7 @@ service cloud.firestore {
         && request.resource.data.targetUid is string
         && (
           (request.resource.data.action == "legacy_phases_updated" && request.resource.data.phases is map)
+          || (request.resource.data.action == "legacy_live_room_updated" && request.resource.data.liveRoom in ["", "vip", "essential_group"])
           || (request.resource.data.action == "access_manager_grant_updated" && request.resource.data.active is bool)
         );
       allow update, delete: if false;
@@ -260,6 +263,19 @@ service cloud.firestore {
         && request.resource.data.active is bool
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if false;
+    }
+
+    // Notas privadas da sala ao vivo da Arquitetura de Legado.
+    match /alLiveNotes/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.ownerUid == uid
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 20000
+        && request.resource.data.script is string
+        && request.resource.data.script.size() <= 20000;
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
     match /posts/{postId} {
