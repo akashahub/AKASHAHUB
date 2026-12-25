@@ -124,14 +124,14 @@ export function bindAlLiveRooms() {
   if(stage && stage.parentElement!==document.body)document.body.appendChild(stage);
   mini.onclick=()=>{const s=document.getElementById("alLiveStage");if(s)s.hidden=false;};
   document.querySelectorAll("[data-al-room]").forEach(btn=>btn.addEventListener("click",()=>connectToRoom(btn.dataset.alRoom)));
-  document.getElementById("alLiveMinimize")?.addEventListener("click",()=>{const s=document.getElementById("alLiveStage");if(s)s.hidden=true;});
-  document.getElementById("alLiveLeave")?.addEventListener("click",leaveRoom);
-  document.getElementById("alLiveMic")?.addEventListener("click",async()=>{if(!roomClient)return;const enabled=!(roomClient.localParticipant.isMicrophoneEnabled);await roomClient.localParticipant.setMicrophoneEnabled(enabled);});
-  document.getElementById("alLiveCam")?.addEventListener("click",async()=>{if(!roomClient)return;const enabled=!(roomClient.localParticipant.isCameraEnabled);await roomClient.localParticipant.setCameraEnabled(enabled);});
-  document.getElementById("alLiveShare")?.addEventListener("click",async()=>{if(!roomClient)return;const enabled=!(roomClient.localParticipant.isScreenShareEnabled);await roomClient.localParticipant.setScreenShareEnabled(enabled);});
+  const minimize=document.getElementById("alLiveMinimize");if(minimize)minimize.onclick=()=>{const s=document.getElementById("alLiveStage");if(s)s.hidden=true;};
+  const leave=document.getElementById("alLiveLeave");if(leave)leave.onclick=leaveRoom;
+  const mic=document.getElementById("alLiveMic");if(mic)mic.onclick=async()=>{if(!roomClient)return;const enabled=!roomClient.localParticipant.isMicrophoneEnabled;await roomClient.localParticipant.setMicrophoneEnabled(enabled);};
+  const cam=document.getElementById("alLiveCam");if(cam)cam.onclick=async()=>{if(!roomClient)return;const enabled=!roomClient.localParticipant.isCameraEnabled;await roomClient.localParticipant.setCameraEnabled(enabled);};
+  const share=document.getElementById("alLiveShare");if(share)share.onclick=async()=>{if(!roomClient)return;const enabled=!roomClient.localParticipant.isScreenShareEnabled;await roomClient.localParticipant.setScreenShareEnabled(enabled);};
   const notes=document.getElementById("alLiveNotes"),script=document.getElementById("alLiveScript"),status=document.getElementById("alLiveNotesStatus");
   if(notes&&script){
     getAlLiveNotes(session.uid).then(data=>{if(notes)notes.value=data.notes||"";if(script)script.value=data.script||"";}).catch(()=>{});
-    document.getElementById("alLiveSaveNotes")?.addEventListener("click",async()=>{try{await saveAlLiveNotes(session.uid,{notes:notes.value,script:script.value});if(status)status.textContent="Salvo."; }catch(e){if(status)status.textContent=e.message||"Erro ao salvar."; }});
+    const save=document.getElementById("alLiveSaveNotes");if(save)save.onclick=async()=>{try{await saveAlLiveNotes(session.uid,{notes:notes.value,script:script.value});if(status)status.textContent="Salvo."; }catch(e){if(status)status.textContent=e.message||"Erro ao salvar."; }};
   }
 }
