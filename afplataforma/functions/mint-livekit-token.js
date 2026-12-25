@@ -61,7 +61,7 @@ async function legacyAfFetch(req, env) {
   let body = {};
   try { body = await req.json(); } catch { body = {}; }
   const identity = String(body.identity || "").slice(0, 80);
-  const room = String(body.room || "mentoria-principal").replace(/[^a-zA-Z0-9_\\-.]/g, "-").slice(0, 80);
+  const room = String(body.room || "mentoria-principal").replace(/[^a-zA-Z0-9_.-]/g, "-").slice(0, 80);
   const name = String(body.name || "Participante").slice(0, 80);
   if (!identity) return Response.json({ error: "identity" }, { status: 400, headers });
   if (!env.LIVEKIT_API_KEY || !env.LIVEKIT_API_SECRET) return Response.json({ error: "config" }, { status: 500, headers });
