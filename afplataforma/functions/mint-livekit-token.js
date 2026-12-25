@@ -213,7 +213,7 @@ async function firebaseAdminPut(env, token, path, value) {
   });
   if (!response.ok) throw new Error("firebase_rtdb_write_failed_" + response.status);
 }
-\nfunction b64url(value) {
+function b64url(value) {
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
   let binary = ""; for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
