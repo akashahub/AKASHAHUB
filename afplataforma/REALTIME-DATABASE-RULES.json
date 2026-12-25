@@ -1,0 +1,93 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && $uid === auth.uid"
+      }
+    },
+    "rooms": {
+      "global": {
+        "messages": {
+          ".read": "auth != null",
+          "$msgId": {
+            ".write": "auth != null",
+            ".validate": "newData.hasChildren(['text','name','uid','ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 1000"
+          }
+        }
+      },
+      "topics": {
+        "$roomId": {
+          "messages": {
+            ".read": "auth != null",
+            "$msgId": {
+              ".write": "auth != null",
+              ".validate": "newData.hasChildren(['text','name','uid','ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 1000"
+            }
+          },
+          "users": {
+            ".read": "auth != null",
+            "$uid": {
+              ".write": "auth != null && $uid === auth.uid"
+            }
+          }
+        }
+      }
+    },
+    "matchQueue": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && $uid === auth.uid"
+      }
+    },
+    "privateRooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "messages": {
+          "$msgId": {
+            ".validate": "newData.hasChildren(['text','name','uid','ts']) && newData.child('uid').val() === auth.uid && newData.child('text').val().length <= 1000"
+          }
+        }
+      }
+    },
+    "alLiveRooms": {
+      "$roomId": {
+        ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
+        "members": {
+          ".write": false
+        },
+        "messages": {
+          ".read": "auth != null && root.child('alLiveRooms').child($roomId).child('members').child(auth.uid).val() === true",
+          "$messageId": {
+            ".write": "auth != null && root.child('alLiveRooms').child($roomId).child('members').child(auth.uid).val() === true && !data.exists()",
+            ".validate": "newData.hasChildren(['text','name','uid','ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000 && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('ts').isNumber()"
+          }
+        }
+      }
+    },
+    "privateChats": {
+      "$chatId": {
+        ".read": "auth != null && (data.child('members').child(auth.uid).val() === true || (auth.token.email_verified === true && (auth.token.email === 'yanfili.simon@gmail.com' || auth.token.email === 'plmacramo@gmail.com' || auth.token.email === 'sendatantrica@gmail.com' || auth.token.email === 'opatricksimon@gmail.com')))",
+        "members": {
+          ".write": false
+        },
+        "messages": {
+          ".read": "auth != null && (root.child('privateChats').child($chatId).child('members').child(auth.uid).val() === true || (auth.token.email_verified === true && (auth.token.email === 'yanfili.simon@gmail.com' || auth.token.email === 'plmacramo@gmail.com' || auth.token.email === 'sendatantrica@gmail.com' || auth.token.email === 'opatricksimon@gmail.com')))",
+          "$messageId": {
+            ".write": "auth != null && !data.exists() && (root.child('privateChats').child($chatId).child('members').child(auth.uid).val() === true || (auth.token.email_verified === true && (auth.token.email === 'yanfili.simon@gmail.com' || auth.token.email === 'plmacramo@gmail.com' || auth.token.email === 'sendatantrica@gmail.com' || auth.token.email === 'opatricksimon@gmail.com')))",
+            ".validate": "newData.hasChildren(['text','name','uid','ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000 && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('ts').isNumber()"
+          }
+        }
+      }
+    },
+    "privateChatsByMentor": {
+      "$mentorUid": {
+        ".read": "auth != null && (auth.uid === $mentorUid || (auth.token.email_verified === true && (auth.token.email === 'yanfili.simon@gmail.com' || auth.token.email === 'plmacramo@gmail.com' || auth.token.email === 'sendatantrica@gmail.com' || auth.token.email === 'opatricksimon@gmail.com')))",
+        ".write": false
+      }
+    }
+  }
+}
