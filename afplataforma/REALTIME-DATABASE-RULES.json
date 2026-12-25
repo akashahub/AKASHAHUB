@@ -70,14 +70,14 @@
     },
     "privateChats": {
       "$chatId": {
-        ".read": "auth != null && data.child('members').child(auth.uid).val() === true",
+        ".read": "auth != null && (data.child('members').child(auth.uid).val() === true || (auth.token.email_verified === true && (auth.token.email === 'yanfili.simon@gmail.com' || auth.token.email === 'plmacramo@gmail.com' || auth.token.email === 'sendatantrica@gmail.com' || auth.token.email === 'opatricksimon@gmail.com')))",
         "members": {
           ".write": false
         },
         "messages": {
-          ".read": "auth != null && root.child('privateChats').child($chatId).child('members').child(auth.uid).val() === true",
+          ".read": "auth != null && (root.child('privateChats').child($chatId).child('members').child(auth.uid).val() === true || (auth.token.email_verified === true && (auth.token.email === 'yanfili.simon@gmail.com' || auth.token.email === 'plmacramo@gmail.com' || auth.token.email === 'sendatantrica@gmail.com' || auth.token.email === 'opatricksimon@gmail.com')))",
           "$messageId": {
-            ".write": "auth != null && root.child('privateChats').child($chatId).child('members').child(auth.uid).val() === true && !data.exists()",
+            ".write": "auth != null && !data.exists() && (root.child('privateChats').child($chatId).child('members').child(auth.uid).val() === true || (auth.token.email_verified === true && (auth.token.email === 'yanfili.simon@gmail.com' || auth.token.email === 'plmacramo@gmail.com' || auth.token.email === 'sendatantrica@gmail.com' || auth.token.email === 'opatricksimon@gmail.com')))",
             ".validate": "newData.hasChildren(['text','name','uid','ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000 && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('ts').isNumber()"
           }
         }
@@ -85,7 +85,7 @@
     },
     "privateChatsByMentor": {
       "$mentorUid": {
-        ".read": "auth != null && auth.uid === $mentorUid",
+        ".read": "auth != null && (auth.uid === $mentorUid || (auth.token.email_verified === true && (auth.token.email === 'yanfili.simon@gmail.com' || auth.token.email === 'plmacramo@gmail.com' || auth.token.email === 'sendatantrica@gmail.com' || auth.token.email === 'opatricksimon@gmail.com')))",
         ".write": false
       }
     }
