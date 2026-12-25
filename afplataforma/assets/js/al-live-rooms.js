@@ -5,6 +5,7 @@
  */
 import { session, isMentorSession } from "./auth.js";
 import { auth, LIVEKIT_TOKEN_URL } from "../../firebase/firebase-config.js";
+import { mountAlLiveChat, unmountAlLiveChat } from "./al-live-chat.js?v=1";
 import { getLegacyLiveRoomAccess, getAlLiveNotes, saveAlLiveNotes } from "../../firebase/firestore.js";
 
 let roomClient = null;
@@ -62,7 +63,7 @@ function ensureStage() {
   stage.innerHTML=`<div class="al-live-stage-head"><div><span class="al-live-kicker">AO VIVO</span><h3 id="alLiveRoomTitle">Sala</h3><p id="alLiveStatus">Conectando…</p></div><button type="button" class="tool-btn" id="alLiveMinimize">Minimizar</button></div>
     <div class="al-live-video-grid" id="alLiveVideoGrid"></div>
     <div class="al-live-controls"><button class="tool-btn" id="alLiveMic" type="button">Microfone</button><button class="tool-btn" id="alLiveCam" type="button">Câmera</button><button class="tool-btn" id="alLiveShare" type="button">Compartilhar tela</button><button class="tool-btn" id="alLiveLeave" type="button">Sair da sala</button></div>
-    <div class="al-live-notes"><label for="alLiveNotes">Notas pessoais da sessão</label><textarea id="alLiveNotes" rows="4" placeholder="Registre seus pontos, decisões e próximos passos…"></textarea><label for="alLiveScript">Roteiro / pauta</label><textarea id="alLiveScript" rows="3" placeholder="Pauta e tópicos do encontro…"></textarea><button class="tool-btn" type="button" id="alLiveSaveNotes">Salvar notas e roteiro</button><span id="alLiveNotesStatus"></span></div>`;
+    <div class="al-live-notes"><label for="alLiveNotes">Notas pessoais da sessão</label><textarea id="alLiveNotes" rows="4" placeholder="Registre seus pontos, decisões e próximos passos…"></textarea><label for="alLiveScript">Roteiro / pauta</label><textarea id="alLiveScript" rows="3" placeholder="Pauta e tópicos do encontro…"></textarea><button class="tool-btn" type="button" id="alLiveSaveNotes">Salvar notas e roteiro</button><span id="alLiveNotesStatus"></span></div><div id="alLiveChat" class="al-chat-wrap"></div>`;
   document.body.appendChild(stage);
 }
 async function getSdk() {
@@ -106,6 +107,7 @@ async function connectToRoom(roomId) {
     await roomClient.localParticipant.setCameraEnabled(true);
     roomClient.localParticipant.videoTrackPublications.forEach(pub=>{if(pub.track)addTile(user.uid,user.displayName||"Você",pub.track,true);});
     setStatus("Conectado · "+roomClient.remoteParticipants.size+" participante(s) na sala.");
+    await mountAlLiveChat(roomId);
     const mini=document.getElementById("alLiveMini");if(mini)mini.style.display="block";
   } catch(e) { setStatus(e.message||"Falha ao conectar."); if(stage)stage.hidden=false; }
 }
