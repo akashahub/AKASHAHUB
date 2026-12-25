@@ -190,6 +190,19 @@ export function listenLegacyInvites(onRows, onErr) {
 
 /** Sala exclusiva da Arquitetura de Legado; não altera permissões do AF. */
 
+
+export async function getAlLiveNotes(uid) {
+  if (!uid) return "";
+  const snap = await getDoc(doc(db, "alLiveNotes", uid));
+  return snap.exists() ? String(snap.data()?.notes || "") : "";
+}
+export async function saveAlLiveNotes(uid, notes) {
+  if (!uid) throw new Error("Usuário não encontrado.");
+  const value = String(notes || "").slice(0, 20000);
+  await setDoc(doc(db, "alLiveNotes", uid), { ownerUid: uid, notes: value, updatedAt: serverTimestamp() }, { merge: true });
+  return value;
+}
+
 export async function getLegacyLiveRoomAccess(uid) {
   if (!uid) return "";
   const snap = await getDoc(doc(db, "legacyAccess", uid));
