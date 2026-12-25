@@ -7,7 +7,7 @@
 const MENTOR_EMAILS = new Set(["yanfili.simon@gmail.com","plmacramo@gmail.com","sendatantrica@gmail.com","opatricksimon@gmail.com"]);
 const ROOM_BY_ACCESS = { vip: "al-vip", essential_group: "al-essential-group" };
 let jwksCache = null;
-let jwksExpiresAt = 0;
+let jwksExpiresAt = 0;\nlet firebaseAdminToken = null;\nlet firebaseAdminTokenExpiresAt = 0;
 
 export default {
   async fetch(req, env) {
@@ -134,7 +134,79 @@ async function readOwnLegacyAccess(projectId, uid, idToken) {
   const doc = await response.json();
   return { liveRoom: doc.fields?.liveRoom?.stringValue || "" };
 }
-function b64url(value) {
+
+/**
+ * Sincroniza permissões de chat usando credencial administrativa do Firebase.
+ * Secrets do Worker: FIREBASE_CLIENT_EMAIL e FIREBASE_PRIVATE_KEY.
+ * Variable: FIREBASE_DATABASE_URL.
+ * O cliente nunca pode gravar em members nem criar a lista privada do mentor.
+ */
+async function provisionAlChatAccess(env, { uid, room, name, email, isMentor }) {
+  if (!env.FIREBASE_DATABASE_URL || !env.FIREBASE_CLIENT_EMAIL || !env.FIREBASE_PRIVATE_KEY)
+    throw new Error("firebase_admin_credentials_missing");
+  const mentorUid = "1GO7dRdFUFg2NwYwzOwjvtWfpAS2";
+  const writes = [
+    ["alLiveRooms/" + room + "/members/" + uid, true]
+  ];
+  if (!isMentor) {
+    writes.push(
+      ["privateChats/mentor_" + uid + "/members/" + uid, true],
+      ["privateChats/mentor_" + uid + "/members/" + mentorUid, true],
+      ["privateChatsByMentor/" + mentorUid + "/" + uid, {
+        name: String(name || email || "Mentorando").slice(0, 80),
+        email: String(email || "").slice(0, 160),
+        updatedAt: Date.now()
+      }]
+    );
+  }
+  const token = await getFirebaseAdminToken(env);
+  await Promise.all(writes.map(([path, value]) => firebaseAdminPut(env, token, path, value)));
+}
+async function getFirebaseAdminToken(env) {
+  if (firebaseAdminToken && Date.now() < firebaseAdminTokenExpiresAt - 60000) return firebaseAdminToken;
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const payload = b64url(JSON.stringify({
+    iss: env.FIREBASE_CLIENT_EMAIL,
+    sub: env.FIREBASE_CLIENT_EMAIL,
+    aud: "https://oauth2.googleapis.com/token",
+    iat: now,
+    exp: now + 3600,
+    scope: "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email"
+  }));
+  const unsigned = header + "." + payload;
+  const pem = String(env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, "\n");
+  const keyData = decodePem(pem);
+  const key = await crypto.subtle.importKey("pkcs8", keyData, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  const assertion = unsigned + "." + b64url(signature);
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion })
+  });
+  if (!response.ok) throw new Error("firebase_admin_oauth_failed_" + response.status);
+  const data = await response.json();
+  firebaseAdminToken = data.access_token;
+  firebaseAdminTokenExpiresAt = Date.now() + Number(data.expires_in || 3600) * 1000;
+  return firebaseAdminToken;
+}
+function decodePem(pem) {
+  const body = pem.replace(/-----BEGIN PRIVATE KEY-----/g, "").replace(/-----END PRIVATE KEY-----/g, "").replace(/\s/g, "");
+  const binary = atob(body);
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+async function firebaseAdminPut(env, token, path, value) {
+  const base = String(env.FIREBASE_DATABASE_URL).replace(/\/+$/, "");
+  const url = base + "/" + path.split("/").map(encodeURIComponent).join("/") + ".json?access_token=" + encodeURIComponent(token);
+  const response = await fetch(url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(value)
+  });
+  if (!response.ok) throw new Error("firebase_rtdb_write_failed_" + response.status);
+}
+\nfunction b64url(value) {
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
   let binary = ""; for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");

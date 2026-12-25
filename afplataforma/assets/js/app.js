@@ -31,7 +31,7 @@ import { getUserProfile, saveUserProfile } from "../../firebase/firestore.js";
 import { t } from "../../data/translations.js";
 import { renderToolsView, openTool, closeToolsModal, bindToolPanelUI } from "./tools.js?v=rt50";
 import { renderCallView, bindCallControls, forceStopMedia, bindPersistentCallUI, onCallNavigate } from "./call.js?v=login-safe-20261118";
-import { renderAlLiveRooms, bindAlLiveRooms } from "./al-live-rooms.js?v=1";
+import { renderAlLiveRooms, bindAlLiveRooms } from "./al-live-rooms.js?v=chat-20261225-1";
 import { startPresence, stopPresence } from "./presence.js";
 import { bindTeleprompterUI, closeTeleprompter } from "./teleprompter.js";
 import { renderComplementarHome, renderComplementarApp } from "./complementar.js?v=vision1";
