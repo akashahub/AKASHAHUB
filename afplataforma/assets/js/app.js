@@ -31,7 +31,6 @@ import { getUserProfile, saveUserProfile } from "../../firebase/firestore.js";
 import { t } from "../../data/translations.js";
 import { renderToolsView, openTool, closeToolsModal, bindToolPanelUI } from "./tools.js?v=rt50";
 import { renderCallView, bindCallControls, forceStopMedia, bindPersistentCallUI, onCallNavigate } from "./call.js?v=login-safe-20261118";
-import { renderAlLiveRooms, bindAlLiveRooms } from "./al-live-rooms.js?v=chat-20261225-1";
 import { startPresence, stopPresence } from "./presence.js";
 import { bindTeleprompterUI, closeTeleprompter } from "./teleprompter.js";
 import { renderComplementarHome, renderComplementarApp } from "./complementar.js?v=vision1";
@@ -86,6 +85,24 @@ import { renderCadastroInteligente, bindCadastroInteligente, maybePromptCadastro
 import { renderDiarioProducao, bindDiarioProducao } from "./diario-producao.js?v=1";
 // CORPO é carregado sob demanda para que uma falha isolada nessa frente
 // nunca impeça a inicialização do login e das cinco fases principais.
+// Salas AL são carregadas sob demanda: uma falha nessa área opcional
+// não pode impedir o carregamento do login nem do restante da plataforma.
+async function renderAlLiveRoomsLazy(...args) {
+  try {
+    const mod = await import("./al-live-rooms.js?v=20261225-login-isolation-1");
+    return await mod.renderAlLiveRooms(...args);
+  } catch (error) {
+    console.error("[AF Salas ao vivo] Falha ao carregar:", error);
+    const detail = esc(error?.message || error?.name || "Falha desconhecida");
+    return '<div class="view active"><section class="corpo-area-hero"><span>DIAGNÓSTICO DE CARREGAMENTO</span><h2>Salas ao vivo indisponíveis</h2><p>O login e as demais áreas continuam disponíveis.</p><div role="alert" style="margin-top:16px;padding:14px;border:1px solid rgba(180,120,80,.35);border-radius:10px;overflow-wrap:anywhere">' + detail + '</div></section></div>';
+  }
+}
+function bindAlLiveRoomsLazy() {
+  import("./al-live-rooms.js?v=20261225-login-isolation-1")
+    .then((mod) => mod.bindAlLiveRooms())
+    .catch((error) => console.error("[AF Salas ao vivo] Falha ao iniciar:", error));
+}
+
 function renderCorpoLazy(renderer, ...args) {
   return import("./corpo.js?v=20261108-0845")
     .then((mod) => {
@@ -786,7 +803,7 @@ registerRenderers({
   moduleDetail: renderModuleDetail,
   tools: renderToolsView,
   call: renderCallView,
-  "al-live-rooms": renderAlLiveRooms,
+  "al-live-rooms": renderAlLiveRoomsLazy,
   mentor: renderMentor,
   "vision-studio": renderVisionStudio,
   corpo: () => renderCorpoLazy("renderCorpoHome"),
@@ -863,7 +880,7 @@ onAfterNavigate((view) => {
   if (view === "hub-prompts") bindMasterPromptMap();
   if (view === "catalogo-capacidades") bindCatalogoCapacidades();
   if (view === "call") bindCallControls(navigate);
-  if (view === "al-live-rooms") bindAlLiveRooms();
+  if (view === "al-live-rooms") bindAlLiveRoomsLazy();
   if (view === "fase1-jogo") bindFase1Jogo();
   if (["fase1", "fase2", "fase3", "fase4", "fase5"].includes(view)) {
     bindPhaseChecklist();
