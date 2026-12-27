@@ -229,3 +229,14 @@ Biblioteca: `temporada-05-arquitetura-de-legado.md`.
 Contém 12 episódios (LI-014, LI-033–LI-038 e LI-066–LI-070), com 48 roteiros falados adaptados em português, inglês, italiano e espanhol, além de capas, legendas, CTAs e direção de gravação.
 
 **Estado:** primeira versão completa; requer revisão de voz, pronúncia e aprovação pessoal. Não gravados, editados ou publicados. Detalhes comerciais do Processo Executivo e funcionalidades da plataforma devem ser validados antes de qualquer demonstração ou divulgação.
+
+
+## Temporada 06 — Arquitetura de Essência
+
+Biblioteca: `temporada-06-arquitetura-de-essencia.md`.
+
+Contém 11 episódios (LI-015, LI-039–LI-043 e LI-071–LI-075), com 44 roteiros falados adaptados em português, inglês, italiano e espanhol, além de capas, legendas, CTAs e direção de gravação.
+
+**Base:** piloto e pautas editoriais existentes, página pública Essência 90 e teleprompter de referência. O conteúdo distingue escopo acordado de desenvolvimento ilimitado, e não apresenta práticas reflexivas como diagnóstico ou tratamento clínico.
+
+**Estado:** primeira versão completa; requer revisão de voz, pronúncia e aprovação pessoal. Não gravados, editados ou publicados.
