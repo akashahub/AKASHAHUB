@@ -42,6 +42,14 @@ select{width:100%;background:#211d29;border:1px solid var(--line);color:var(--in
 .section h2{font:27px "Instrument Serif",serif;margin:0 0 12px}
 .section p{font-size:14px;color:#d5ced9;white-space:pre-wrap}
 .section .label{font:9px "IBM Plex Mono",monospace;color:var(--gold);letter-spacing:.13em;margin:20px 0 5px}
+.chapterNav{max-width:760px;margin:42px auto 0;padding-top:20px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(180px,1.3fr) 1fr;gap:10px;align-items:center}
+.chapterNav button{min-height:46px;background:#292431;border:1px solid var(--line);color:var(--ink);padding:10px 12px;cursor:pointer;text-align:center}
+.chapterNav button:hover:not(:disabled),.chapterNav button:focus-visible{border-color:var(--gold);background:#342c3c}
+.chapterNav button:disabled{opacity:.35;cursor:not-allowed}
+.chapterNav .next{background:var(--gold);color:#17131b;border-color:var(--gold)}
+.chapterNav select{min-width:0;text-align:center}
+.chapterNav .navLabel{grid-column:1/-1;text-align:center;font:9px "IBM Plex Mono",monospace;color:var(--gold);letter-spacing:.14em}
+@media(max-width:520px){.chapterNav{grid-template-columns:1fr 1fr}.chapterNav select{grid-column:1/-1;grid-row:2}.chapterNav .navLabel{grid-column:1/-1}.chapterNav button{font-size:10px}}
 .direction{padding:12px 0;border-bottom:1px solid #39313f;color:#d5ced9;font-size:13px}
 .footer{padding:0 15px 25px;text-align:center;color:var(--muted);font:9px "IBM Plex Mono",monospace}
 .error{color:#ffb7b7;padding:24px}
@@ -76,6 +84,7 @@ select{width:100%;background:#211d29;border:1px solid var(--line);color:var(--in
  <div class="script" id="script">Carregando texto…</div>
  <section class="section"><h2>Direção de gravação</h2><div id="direction"></div></section>
  <section class="section"><h2>Publicação</h2><div class="label">LEGENDA</div><p id="caption"></p><div class="label">CTA</div><p id="cta"></p><div class="label">NOTA DE INTEGRIDADE</div><p id="notes"></p><button id="copy" style="background:var(--gold);color:#17131b;border:0;padding:11px 14px;cursor:pointer;font:10px 'IBM Plex Mono',monospace">COPIAR ROTEIRO</button></section>
+ <nav class="chapterNav" aria-label="Navegação entre capítulos"><div class="navLabel">NAVEGAR PELA TEMPORADA</div><button id="prevChapter" type="button">← CAPÍTULO ANTERIOR</button><select id="chapterJump" aria-label="Escolher capítulo"><option>Carregando capítulos…</option></select><button id="nextChapter" class="next" type="button">PRÓXIMO CAPÍTULO →</button></nav>
 </section>
 </main>
 <div class="footer">AKASHA HUB · ARQUITETURA DIGITAL DE TELEPROMPTER · LINKEDIN VIDEO STUDIO</div>
@@ -147,12 +156,16 @@ async function init(){
   if(!episodes.length)throw new Error("O arquivo foi carregado, mas não foram identificados episódios. Verifique a estrutura do roteiro.");
   $("source").href=cfg.file;
   $("episode").innerHTML=episodes.map(e=>'<option value="'+e.id+'">'+e.id+' · '+e.title.replace(/</g,"&lt;")+'</option>').join("");
+  $("chapterJump").innerHTML=episodes.map((e,i)=>'<option value="'+e.id+'">'+String(i+1).padStart(2,"0")+' · '+e.title.replace(/</g,"&lt;")+'</option>').join("");
+  $("chapterJump").onchange=()=>$("episode").value=$("chapterJump").value,show($("chapterJump").value);
+  $("prevChapter").onclick=()=>moveChapter(-1);$("nextChapter").onclick=()=>moveChapter(1);
   const requested=params.get("id"),selected=episodes.some(e=>e.id===requested)?requested:episodes[0].id;
   $("episode").value=selected;$("episode").onchange=()=>show($("episode").value);
   $("language").onchange=()=>{language=$("language").value;show($("episode").value)};
   show(selected);
  }catch(error){$("title").textContent="Não foi possível abrir a temporada";$("script").textContent=error.message;$("meta").textContent="Use o link da biblioteca original para conferir o arquivo."}
 }
+function moveChapter(delta){if(!current)return;const index=episodes.findIndex(e=>e.id===current.id),next=episodes[index+delta];if(next)show(next.id)}
 function show(id){
  current=episodes.find(e=>e.id===id);if(!current)return;
  const data=current.langData[language]||current.langData.pt||Object.values(current.langData)[0];
@@ -163,7 +176,7 @@ function show(id){
  $("caption").textContent=data.caption||"";$("cta").textContent=data.cta||"";
  $("notes").textContent=current.notes||"Revise nomes, exemplos e afirmações antes de gravar.";
  $("direction").innerHTML=current.direction.map((line,i)=>'<div class="direction"><span class="kicker">ORIENTAÇÃO '+String(i+1).padStart(2,"0")+'</span><br>'+line.replace(/</g,"&lt;")+'</div>').join("")||'<div class="direction">Fale com naturalidade e preserve as pausas.</div>';
- $("episode").value=id;document.title=current.id+" · "+current.title+" · Teleprompter";
+ $("episode").value=id;$("chapterJump").value=id;const index=episodes.findIndex(e=>e.id===id);$("prevChapter").disabled=index<=0;$("nextChapter").disabled=index>=episodes.length-1;document.title=current.id+" · "+current.title+" · Teleprompter";
  $("script").classList.remove("mirror");window.scrollTo({top:0,behavior:"smooth"});
 }
 function setSize(){document.documentElement.style.setProperty("--size",size+"px")}
