@@ -149,3 +149,35 @@ O mapa é uma arquitetura editorial, não uma afirmação de que todos os episó
 ### Novo arquivo
 
 - `linhas-editoriais.html`: mapa visual das oito temporadas, arquitetura narrativa, formato de episódio, regras de integridade e fontes internas a consolidar.
+
+
+## Estratégia multilíngue — quatro versões por episódio
+
+A estratégia de presença internacional foi consolidada em `idiomas.html` e está ligada ao dashboard.
+
+### Prioridade dos idiomas
+1. **Inglês:** idioma principal de expansão e posicionamento global.
+2. **Italiano:** segundo eixo estratégico, com prioridade para relações e oportunidades na Itália e no mercado europeu.
+3. **Espanhol:** mercado complementar, incluindo Espanha e América Latina.
+4. **Português:** idioma de origem e conexão com o mercado brasileiro.
+
+### Regra de produção
+Cada episódio terá quatro versões faladas independentes: EN, IT, ES e PT. A mensagem, os fatos e a intenção permanecem consistentes, mas gancho, vocabulário, ritmo, exemplos e CTA serão adaptados ao idioma e ao público. Não publicar quatro traduções no mesmo post e não depender apenas de legendas: preparar gravação própria por idioma.
+
+### Apresentação internacional
+- EN: Digital Ecosystem Architect.
+- IT: Architetto di Ecosistemi Digitali.
+- ES: Arquitecto de Ecosistemas Digitales.
+- PT: Arquiteto de Ecossistemas Digitais.
+
+Assinatura registrada: “Building businesses, digital systems and meaningful ventures.” A apresentação multilíngue em `idiomas.html` é uma versão consolidada do posicionamento recuperado, não uma alegação de transcrição literal do texto anterior.
+
+### Padrão de qualidade linguística
+- Adaptar sentido, não traduzir palavra por palavra.
+- Usar linguagem profissional conversacional e frases pronunciáveis.
+- Manter os fatos e o estágio real dos projetos iguais nos quatro idiomas.
+- Não exagerar proficiência nem afirmar fluência não comprovada.
+- Revisar cada roteiro em voz alta antes de gravar.
+- Cada idioma terá teleprompter, legenda, capa e CTA próprios.
+
+**Status:** a página de estratégia e as apresentações profissionais estão integradas. Os 10 roteiros existentes continuam originalmente em português; as traduções integrais dos episódios precisam ser produzidas e revisadas antes de serem marcadas como prontas para gravação. Não declarar que os 40 roteiros já existem.
