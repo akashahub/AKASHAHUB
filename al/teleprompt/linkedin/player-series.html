@@ -157,7 +157,7 @@ async function init(){
   $("source").href=cfg.file;
   $("episode").innerHTML=episodes.map(e=>'<option value="'+e.id+'">'+e.id+' · '+e.title.replace(/</g,"&lt;")+'</option>').join("");
   $("chapterJump").innerHTML=episodes.map((e,i)=>'<option value="'+e.id+'">'+String(i+1).padStart(2,"0")+' · '+e.title.replace(/</g,"&lt;")+'</option>').join("");
-  $("chapterJump").onchange=()=>$("episode").value=$("chapterJump").value,show($("chapterJump").value);
+  $("chapterJump").onchange=()=>{const id=$("chapterJump").value;$("episode").value=id;show(id)};
   $("prevChapter").onclick=()=>moveChapter(-1);$("nextChapter").onclick=()=>moveChapter(1);
   const requested=params.get("id"),selected=episodes.some(e=>e.id===requested)?requested:episodes[0].id;
   $("episode").value=selected;$("episode").onchange=()=>show($("episode").value);
