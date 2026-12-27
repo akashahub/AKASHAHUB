@@ -220,3 +220,12 @@ A biblioteca multilíngue está em `temporada-04-construindo-legados.md`. Ela co
 **Estado:** primeira versão completa dos dez episódios nos quatro idiomas. Ainda requer leitura em voz alta, revisão de voz e pronúncia e aprovação pessoal antes de serem marcados como prontos para gravar. Não estão gravados, editados ou publicados.
 
 O catálogo mestre `catalogo.html` aponta para a biblioteca da Temporada 04.
+
+
+## Temporada 05 — Arquitetura de Legado
+
+Biblioteca: `temporada-05-arquitetura-de-legado.md`.
+
+Contém 12 episódios (LI-014, LI-033–LI-038 e LI-066–LI-070), com 48 roteiros falados adaptados em português, inglês, italiano e espanhol, além de capas, legendas, CTAs e direção de gravação.
+
+**Estado:** primeira versão completa; requer revisão de voz, pronúncia e aprovação pessoal. Não gravados, editados ou publicados. Detalhes comerciais do Processo Executivo e funcionalidades da plataforma devem ser validados antes de qualquer demonstração ou divulgação.
