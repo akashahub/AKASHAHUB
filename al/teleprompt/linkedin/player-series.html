@@ -89,93 +89,92 @@ const seasons={
  7:{name:"Alinhamento Financeiro",file:"temporada-07-alinhamento-financeiro.md"},
  8:{name:"Império Digital & Expansão",file:"temporada-08-imperio-digital-expansao.md"}
 };
-const langNames={pt:"Português · Brasil",en:"English",it:"Italiano",es:"Español"};
-const langHeading={pt:/^### (?:PT\\s*[·—-]\\s*Português|Português.*\\(PT\\)).*$/m,en:/^### (?:EN\\s*[·—-]\\s*English|English.*\\(EN\\)).*$/m,it:/^### (?:IT\\s*[·—-]\\s*Italiano|Italiano.*\\(IT\\)).*$/m,es:/^### (?:ES\\s*[·—-]\\s*Español|Español.*\\(ES\\)).*$/m};
-const aliases={pt:{script:["Roteiro falado","Roteiro"],cover:["Capa"],caption:["Legenda","Caption"],cta:["CTA"]},en:{script:["Roteiro falado","Roteiro","Script"],cover:["Cover","Capa"],caption:["Caption","Legenda"],cta:["CTA"]},it:{script:["Roteiro falado","Roteiro","Copione"],cover:["Copertina","Capa"],caption:["Didascalia","Legenda"],cta:["CTA"]},es:{script:["Roteiro falado","Roteiro","Guion"],cover:["Portada","Capa"],caption:["Texto de publicación","Texto","Legenda"],cta:["CTA"]}};
 const params=new URLSearchParams(location.search);
-const seasonNo=Number(params.get("season")||8);
-const cfg=seasons[seasonNo];
-let episodes=[],current=null,scrolling=false,raf=null,last=0,speed=22,size=38,language=params.get("lang")||"pt";
-const $=id=>document.getElementById(id);
-function clean(s){return (s||"").replace(/^\s+|\s+$/g,"").replace(/\r/g,"")}
-function between(text,startRe,endRe){const m=startRe.exec(text);if(!m)return"";const start=m.index+m[0].length;const tail=text.slice(start);const e=endRe?endRe.exec(tail):null;return clean(tail.slice(0,e?e.index:tail.length))}
-function field(block,label,nextLabels){const re=new RegExp("\\*\\*"+label+"(?::)?\\*\\*\\s*");const m=re.exec(block);if(!m)return"";const start=m.index+m[0].length;const tail=block.slice(start);let end=tail.length;for(const next of nextLabels){const x=new RegExp("\\*\\*"+next+"(?::)?\\*\\*").exec(tail);if(x&&x.index<end)end=x.index}return clean(tail.slice(0,end))}
-function parse(md){
- const chunks=md.split(/(?=^#{1,2} LI-\\d+ — )/m).filter(x=>/^#{1,2} LI-\\d+ — /m.test(x));
+const seasonNo=Number(params.get("season")||2),cfg=seasons[seasonNo],$=id=>document.getElementById(id);
+const langNames={pt:"Português · Brasil",en:"English",it:"Italiano",es:"Español"};
+const languageHeadings={
+ pt:/^###\s*(?:PT\s*[·—-]\s*Português|Português\s*\(Brasil\)\s*\(PT\))\s*$/mi,
+ en:/^###\s*(?:EN\s*[·—-]\s*English|English\s*\(EN\))\s*$/mi,
+ it:/^###\s*(?:IT\s*[·—-]\s*Italiano|Italiano\s*\(IT\))\s*$/mi,
+ es:/^###\s*(?:ES\s*[·—-]\s*Español|Español\s*\(ES\))\s*$/mi
+};
+const scriptLabels={pt:["Roteiro falado","Roteiro"],en:["Roteiro falado","Script","Roteiro"],it:["Roteiro falado","Copione","Roteiro"],es:["Roteiro falado","Guion","Roteiro"]};
+const captionLabels={pt:["Legenda"],en:["Caption","Legenda"],it:["Didascalia","Legenda"],es:["Texto","Legenda"]};
+let episodes=[],current=null,language=params.get("lang")||"pt",scrolling=false,raf=null,last=0,speed=22,size=38;
+function clean(s){return(s||"").replace(/\r/g,"").trim()}
+function getField(block,labels,nextLabels){
+ for(const label of labels){
+  const re=new RegExp("^\\*\\*"+label+"\\s*:?\\*\\*\\s*","m"),m=re.exec(block);if(!m)continue;
+  const tail=block.slice(m.index+m[0].length);let end=tail.length;
+  for(const next of nextLabels){const nr=new RegExp("^\\*\\*"+next+"\\s*:?\\*\\*","m"),nm=nr.exec(tail);if(nm&&nm.index<end)end=nm.index}
+  const value=clean(tail.slice(0,end));if(value)return value;
+ }
+ return "";
+}
+function parseLibrary(md){
+ const chunks=md.split(/(?=^#{1,2}\s+LI-\d+\s+—\s+)/m).filter(x=>/^#{1,2}\s+LI-\d+\s+—\s+/m.test(x));
  return chunks.map(chunk=>{
-  const h=chunk.match(/^#{1,2} (LI-\\d+) — (.+)$/m);if(!h)return null;
-  const languageBlocks={};
-  for(const key of Object.keys(langHeading)){
-   const m=langHeading[key].exec(chunk);if(!m)continue;
-   const start=m.index+m[0].length,rest=chunk.slice(start);
-   const next=/^### (?:PT|EN|IT|ES)\\s*[·—-]|^### (?:Português|English|Italiano|Español)/m.exec(rest);
-   languageBlocks[key]=rest.slice(0,next?next.index:rest.length);
-  }
+  const h=chunk.match(/^#{1,2}\s+(LI-\d+)\s+—\s+(.+)$/m);if(!h)return null;
+  const headings=[];
+  for(const [lang,re] of Object.entries(languageHeadings)){const m=re.exec(chunk);if(m)headings.push({lang,index:m.index,end:m.index+m[0].length})}
+  headings.sort((x,y)=>x.index-y.index);
   const langData={};
-  for(const [key,block] of Object.entries(languageBlocks)){
-   const names=aliases[key];
-   const script=names.script.map(label=>field(block,label,["Legenda","Caption","Didascalia","Texto de publicación","Texto","CTA","Nota","Nota de integridade"])).find(Boolean)||"";
-   const caption=names.caption.map(label=>field(block,label,["CTA","Nota","Nota de integridade"])).find(Boolean)||"";
-   const cta=field(block,"CTA",["Nota","Nota de integridade"]).split("\\n")[0];
-   const cover=names.cover.map(label=>field(block,label,[...names.script,"Roteiro falado","Script","Copione","Guion"])).find(Boolean)||"";
-   langData[key]={script,caption,cta,cover};
-  }
-  const firstLangAt=Math.min(...Object.values(langHeading).map(re=>{const m=re.exec(chunk);return m?m.index:chunk.length}));
-  const before=chunk.slice(0,firstLangAt);
-  const duration=(chunk.match(/\\*\\*Duração(?: estimada|[- ]alvo)?:\\*\\*\\s*([^\\n]+)/)||[])[1]||"55–75 s";
-  const direction=field(before,"Direção audiovisual",["Pilar","Duração estimada","Duração-alvo","Direção"])||field(before,"Direção",["Pilar","Duração estimada","Duração-alvo","Nota","Nota de integridade"]);
-  const integrity=(chunk.match(/\\*\\*Nota de integridade:\\*\\*\\s*([\\s\\S]*?)(?=\\n\\s*---|$)/)||[])[1];\n  const shortNote=(chunk.match(/\\*\\*Nota:\\*\\*\\s*([^\\n]+)/)||[])[1];\n  const note=integrity||shortNote||"";
-  return{id:h[1],title:h[2].trim(),duration,langData,direction:clean(direction).split("\\n").filter(Boolean),notes:clean(note)};
- }).filter(e=>e&&Object.values(e.langData).some(v=>v.script));
+  headings.forEach((heading,i)=>{
+   const block=chunk.slice(heading.end,i+1<headings.length?headings[i+1].index:chunk.length);
+   const labels=scriptLabels[heading.lang];
+   const script=getField(block,labels,["Legenda","Caption","Didascalia","Texto","CTA","Nota","Nota de integridade"]);
+   const caption=getField(block,captionLabels[heading.lang],["CTA","Nota","Nota de integridade"]);
+   const cta=getField(block,["CTA"],["Nota","Nota de integridade"]);
+   const cover=getField(block,["Capa","Cover","Copertina","Portada"],labels);
+   langData[heading.lang]={script,caption,cta,cover};
+  });
+  const firstHeading=headings.length?headings[0].index:chunk.length,pre=chunk.slice(0,firstHeading);
+  const duration=(chunk.match(/\*\*Duração(?: estimada|[- ]alvo)?\s*:\*\*\s*([^\n]+)/i)||[])[1]||"55–75 s";
+  const direction=getField(pre,["Direção audiovisual","Direção"],["Pilar","Duração estimada","Duração-alvo","Nota","Nota de integridade"]);
+  const integrity=(chunk.match(/^\*\*Nota de integridade:\*\*\s*([\s\S]*?)(?=^\s*---\s*$)/m)||[])[1]||"";
+  const shortNote=(chunk.match(/^\*\*Nota:\*\*\s*([^\n]+)/m)||[])[1]||"";
+  return{id:h[1],title:h[2].trim(),duration,langData,direction:clean(direction).split(/\n/).filter(Boolean),notes:clean(integrity||shortNote)};
+ }).filter(e=>e&&Object.values(e.langData).some(v=>v.script.length>20));
 }
 async function init(){
- if(!cfg){$("script").innerHTML='<span class="error">Temporada não encontrada.</span>';return}
+ if(!cfg){$("script").textContent="Temporada não encontrada.";return}
  $("seasonLabel").textContent="TEMPORADA "+String(seasonNo).padStart(2,"0")+" · "+cfg.name;
- $("language").value=language;
+ $("language").value=language;$("script").textContent="Carregando biblioteca…";
  try{
-  const response=await fetch("./"+cfg.file);if(!response.ok)throw Error("Não foi possível carregar a biblioteca desta temporada.");
-  episodes=parse(await response.text());
-  if(!episodes.length)throw Error("Nenhum roteiro completo foi identificado nesta biblioteca.");
+  const response=await fetch(new URL(cfg.file,location.href),{cache:"no-store"});
+  if(!response.ok)throw new Error("A biblioteca da Temporada "+seasonNo+" não foi encontrada (HTTP "+response.status+").");
+  episodes=parseLibrary(await response.text());
+  if(!episodes.length)throw new Error("O arquivo foi carregado, mas não foram identificados episódios. Verifique a estrutura do roteiro.");
   $("source").href=cfg.file;
   $("episode").innerHTML=episodes.map(e=>'<option value="'+e.id+'">'+e.id+' · '+e.title.replace(/</g,"&lt;")+'</option>').join("");
-  const wanted=params.get("id")||episodes[0].id;
-  $("episode").value=episodes.some(e=>e.id===wanted)?wanted:episodes[0].id;
-  $("episode").onchange=()=>show($("episode").value);
+  const requested=params.get("id"),selected=episodes.some(e=>e.id===requested)?requested:episodes[0].id;
+  $("episode").value=selected;$("episode").onchange=()=>show($("episode").value);
   $("language").onchange=()=>{language=$("language").value;show($("episode").value)};
-  show($("episode").value);
- }catch(error){$("script").innerHTML='<span class="error">'+error.message+'</span>'}
+  show(selected);
+ }catch(error){$("title").textContent="Não foi possível abrir a temporada";$("script").textContent=error.message;$("meta").textContent="Use o link da biblioteca original para conferir o arquivo."}
 }
 function show(id){
  current=episodes.find(e=>e.id===id);if(!current)return;
  const data=current.langData[language]||current.langData.pt||Object.values(current.langData)[0];
- if(!data||!data.script){$("script").textContent="Esta versão de idioma ainda não está disponível neste episódio.";return}
- $("episodeId").textContent=current.id;
- $("title").textContent=current.title;
- $("meta").textContent=cfg.name+" · "+langNames[language]+" · "+current.duration;
- $("hook").textContent=data.script.split(/[.!?\n]/).filter(Boolean)[0]||"";
- $("cover").textContent=data.cover||"ROTEIRO FALADO";
- $("duration").textContent=current.duration;
- $("script").textContent=data.script;
- $("caption").textContent=data.caption;
- $("cta").textContent=data.cta;
+ $("episodeId").textContent=current.id;$("title").textContent=current.title;
+ $("meta").textContent=cfg.name+" · "+(langNames[language]||language)+" · "+current.duration;
+ $("hook").textContent=(data.script.split(/[.!?\n]/).find(x=>x.trim())||"").trim();
+ $("cover").textContent=data.cover||"ROTEIRO FALADO";$("duration").textContent=current.duration;$("script").textContent=data.script;
+ $("caption").textContent=data.caption||"";$("cta").textContent=data.cta||"";
  $("notes").textContent=current.notes||"Revise nomes, exemplos e afirmações antes de gravar.";
  $("direction").innerHTML=current.direction.map((line,i)=>'<div class="direction"><span class="kicker">ORIENTAÇÃO '+String(i+1).padStart(2,"0")+'</span><br>'+line.replace(/</g,"&lt;")+'</div>').join("")||'<div class="direction">Fale com naturalidade e preserve as pausas.</div>';
- $("episode").value=id;
- document.title=current.id+" · "+current.title+" · Teleprompter";
- $("script").classList.remove("mirror");
- window.scrollTo({top:0,behavior:"smooth"});
+ $("episode").value=id;document.title=current.id+" · "+current.title+" · Teleprompter";
+ $("script").classList.remove("mirror");window.scrollTo({top:0,behavior:"smooth"});
 }
 function setSize(){document.documentElement.style.setProperty("--size",size+"px")}
-$("smaller").onclick=()=>{size=Math.max(22,size-2);setSize()};
-$("larger").onclick=()=>{size=Math.min(64,size+2);setSize()};
-$("mirror").onclick=()=> $("script").classList.toggle("mirror");
-$("full").onclick=()=> $("reader").requestFullscreen?.();
+$("smaller").onclick=()=>{size=Math.max(22,size-2);setSize()};$("larger").onclick=()=>{size=Math.min(64,size+2);setSize()};
+$("mirror").onclick=()=> $("script").classList.toggle("mirror");$("full").onclick=()=> $("reader").requestFullscreen?.();
 $("speed").onchange=e=>speed=Number(e.target.value);
 function step(t){if(!scrolling)return;if(last){const dt=Math.min(40,t-last);window.scrollBy(0,speed*dt/1000)}last=t;raf=requestAnimationFrame(step)}
 $("play").onclick=()=>{if(!scrolling){scrolling=true;last=0;raf=requestAnimationFrame(step)}};
 $("pause").onclick=()=>{scrolling=false;cancelAnimationFrame(raf)};
 $("reset").onclick=()=>{scrolling=false;cancelAnimationFrame(raf);window.scrollTo({top:0,behavior:"smooth"})};
-$("copy").onclick=()=>{if(current){const d=current.langData[language]||current.langData.pt;navigator.clipboard?.writeText(d.script).then(()=>$("copy").textContent="COPIADO").catch(()=>{})}};
+$("copy").onclick=()=>{if(current){const data=current.langData[language]||current.langData.pt;navigator.clipboard?.writeText(data.script).then(()=>$("copy").textContent="COPIADO").catch(()=>{})}};
 init();
 </script>
 </body></html>
