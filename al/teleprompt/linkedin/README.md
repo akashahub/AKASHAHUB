@@ -204,3 +204,10 @@ A biblioteca completa está em `temporada-02-capacidades-em-pratica.md`. Ela con
 **Estado:** 10 de 10 episódios com adaptação inicial nos quatro idiomas. Ainda exigem leitura em voz alta, revisão pessoal de voz e pronúncia e validação final antes de serem marcados como prontos para gravar. Não estão gravados, editados ou publicados.
 
 O catálogo mestre `catalogo.html` já aponta para a biblioteca da Temporada 02 e diferencia esses roteiros completos das pautas das demais temporadas.
+
+
+## Temporada 03 — Por Trás da Arquitetura
+
+A biblioteca multilíngue está em `temporada-03-por-tras-da-arquitetura.md`. Ela contém dez episódios (LI-012, LI-023–LI-027 e LI-058–LI-061), com roteiro falado, capa, legenda e CTA em português, inglês, italiano e espanhol, além de direção e notas de integridade.
+
+**Estado:** primeira versão completa dos 10 episódios nos quatro idiomas. Ainda requer leitura em voz alta, revisão de voz e pronúncia e aprovação pessoal antes de ser marcada como pronta para gravar. Não está gravada, editada ou publicada.
