@@ -124,7 +124,7 @@ function parse(md){
   const before=chunk.slice(0,firstLangAt);
   const duration=(chunk.match(/\\*\\*Duração(?: estimada|[- ]alvo)?:\\*\\*\\s*([^\\n]+)/)||[])[1]||"55–75 s";
   const direction=field(before,"Direção audiovisual",["Pilar","Duração estimada","Duração-alvo","Direção"])||field(before,"Direção",["Pilar","Duração estimada","Duração-alvo","Nota","Nota de integridade"]);
-  const note=(chunk.match(/\\*\\*(?:Nota de integridade|Nota):\\*\\*\\s*([\\s\\S]*?)(?=\\n\\s*---|$)/)||[])[1]||"";
+  const integrity=(chunk.match(/\\*\\*Nota de integridade:\\*\\*\\s*([\\s\\S]*?)(?=\\n\\s*---|$)/)||[])[1];\n  const shortNote=(chunk.match(/\\*\\*Nota:\\*\\*\\s*([^\\n]+)/)||[])[1];\n  const note=integrity||shortNote||"";
   return{id:h[1],title:h[2].trim(),duration,langData,direction:clean(direction).split("\\n").filter(Boolean),notes:clean(note)};
  }).filter(e=>e&&Object.values(e.langData).some(v=>v.script));
 }
