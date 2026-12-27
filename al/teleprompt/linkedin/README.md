@@ -195,3 +195,12 @@ A central `index.html` oferece acesso direto às quatro versões. As adaptaçõe
 ## Produção das linhas editoriais 02–08
 
 O arquivo `producao-temporadas-02-08.md` contém sete roteiros-piloto em português (um para cada linha editorial restante) e o backlog LI-018–LI-053. São roteiros-piloto e pautas, não temporadas completas. Os novos episódios ainda precisam de revisão, adaptação EN/IT/ES e validação das informações operacionais antes da publicação.
+
+
+## Temporada 02 — Capacidades em Prática
+
+A biblioteca completa está em `temporada-02-capacidades-em-pratica.md`. Ela contém dez episódios (LI-011, LI-018–LI-022 e LI-054–LI-057), cada um com roteiro falado, capa, legenda e CTA em português, inglês, italiano e espanhol, além de direção de gravação e notas de integridade.
+
+**Estado:** 10 de 10 episódios com adaptação inicial nos quatro idiomas. Ainda exigem leitura em voz alta, revisão pessoal de voz e pronúncia e validação final antes de serem marcados como prontos para gravar. Não estão gravados, editados ou publicados.
+
+O catálogo mestre `catalogo.html` já aponta para a biblioteca da Temporada 02 e diferencia esses roteiros completos das pautas das demais temporadas.
