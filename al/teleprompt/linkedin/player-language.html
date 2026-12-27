@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>LinkedIn · Teleprompter multilíngue</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#100e15;--panel:#1c1922;--ink:#f4f0e8;--muted:#b9b1c0;--line:#3a3342;--gold:#d9bb7a;--violet:#b49acb;--size:36px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "DM Sans",sans-serif}a{color:var(--gold)}header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.mono{font:10px "IBM Plex Mono",monospace;color:var(--gold);letter-spacing:.12em}.wrap{width:min(1120px,calc(100% - 28px));margin:auto;display:grid;grid-template-columns:280px 1fr;gap:16px;padding:20px 0 50px}.side,.reader{background:var(--panel);border:1px solid var(--line);padding:18px}.side{height:max-content;position:sticky;top:14px}.side h1{font:32px/1.05 "Instrument Serif",serif;margin:10px 0}.side p{font-size:12px;color:var(--muted)}select,button{background:#292431;border:1px solid var(--line);color:var(--ink);padding:10px;font:11px "IBM Plex Mono",monospace;cursor:pointer}.controls{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.script{font-size:var(--size);line-height:1.55;max-width:27ch;margin:30px auto;white-space:pre-wrap}.script.mirror{transform:scaleX(-1)}.publish{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px}.publish b{color:var(--gold)}.error{color:#ffb7b7}.foot{color:var(--muted);font:9px "IBM Plex Mono",monospace;text-align:center;padding:0 12px 24px}@media(max-width:800px){.wrap{grid-template-columns:1fr}.side{position:static}.script{max-width:24ch}}@media(max-width:480px){:root{--size:29px}.reader{padding:16px}.script{max-width:22ch}}
+</style></head><body>
+<header><a href="./index.html">← LINKEDIN VIDEO STUDIO</a><span class="mono" id="languageLabel">TELEPROMPTER MULTILÍNGUE</span></header>
+<main class="wrap">
+<aside class="side"><div class="mono" id="episodeId">CARREGANDO</div><h1 id="title">Abrindo roteiro…</h1><p id="meta"></p><label class="mono" for="episodeSelect">EPISÓDIO</label><p><select id="episodeSelect" style="width:100%"></select></p><div class="controls"><button id="smaller">A−</button><button id="larger">A+</button><button id="mirror">ESPELHAR</button><button id="full">TELA CHEIA</button><button id="play">▶ ROLAR</button><button id="pause">Ⅱ PAUSAR</button><button id="reset">↺ INÍCIO</button></div><label class="mono" for="speed">VELOCIDADE</label><p><select id="speed" style="width:100%"><option value="10">Lenta</option><option value="22" selected>Normal</option><option value="36">Rápida</option></select></p><p>Use o texto como apoio. Ajuste a velocidade, mantenha as pausas e fale com naturalidade.</p><a id="sourceLink" href="#" target="_blank">ABRIR TEXTO COMPLETO ↗</a></aside>
+<section class="reader" id="reader"><div class="mono" id="cover"></div><div class="script" id="script">Carregando…</div><section class="publish"><p><b>LEGENDA</b></p><p id="caption"></p><p><b>CTA</b></p><p id="cta"></p><button id="copy">COPIAR ROTEIRO</button></section></section>
+</main><div class="foot">AKASHA HUB · LINKEDIN VIDEO STUDIO · VERSÃO FALADA ADAPTADA PARA O IDIOMA SELECIONADO.</div>
+<script>
+const params=new URLSearchParams(location.search);
+const lang=(params.get('lang')||'en').toLowerCase();
+const initial=params.get('id')||'LI-001';
+const configs={
+ en:{file:'translations-en.md',label:'ENGLISH · INTERNATIONAL',script:'Script',caption:'Caption',cta:'CTA',cover:'Cover'},
+ it:{file:'translations-it.md',label:'ITALIANO · ASSE STRATEGICO',script:'Copione',caption:'Didascalia',cta:'CTA',cover:'Copertina'},
+ es:{file:'translations-es.md',label:'ESPAÑOL · MERCADO COMPLEMENTARIO',script:'Guion',caption:'Texto de publicación',cta:'CTA',cover:'Portada'}
+};
+const cfg=configs[lang]||configs.en;
+document.getElementById('languageLabel').textContent=cfg.label;
+document.documentElement.lang=lang;
+let episodes=[],current=null,scrolling=false,raf=null,last=0,speed=22,size=36;
+function extract(section,label,nextLabels){
+ const startToken='**'+label+'**';
+ const start=section.indexOf(startToken);
+ if(start<0)return '';
+ let from=start+startToken.length;
+ if(section[from]===':')from++;
+ while(section[from]===' '||section[from]==='\n'||section[from]==='\r')from++;
+ let end=section.length;
+ for(const next of nextLabels){
+  const p=section.indexOf('**'+next+'**',from);
+  if(p>=0&&p<end)end=p;
+ }
+ return section.slice(from,end).trim();
+}
+function parse(md){
+ return md.split(/(?=^### LI-\d+)/m).filter(x=>/^### LI-\d+/m.test(x)).map(section=>{
+  const head=section.match(/^### (LI-\d+) — (.+)$/m);
+  if(!head)return null;
+  const cover=section.match(/^\*\*(?:Cover|Copertina|Portada):\*\*\s*(.+)$/m);
+  const script=extract(section,cfg.script,[cfg.caption,cfg.cta]);
+  const caption=extract(section,cfg.caption,[cfg.cta]);
+  const cta=extract(section,cfg.cta,[]).split('\n')[0].trim();
+  const duration=section.match(/^\*\*Duração:\*\*\s*(.+)$/m);
+  return {id:head[1],title:head[2],cover:cover?cover[1]:'',script,caption,cta,duration:duration?duration[1]:''};
+ }).filter(x=>x&&x.script);
+}
+async function init(){
+ try{
+  const res=await fetch('./'+cfg.file);if(!res.ok)throw Error('Não foi possível carregar a biblioteca do idioma.');
+  const md=await res.text();episodes=parse(md);
+  if(!episodes.length)throw Error('Nenhum roteiro foi encontrado.');
+  const sel=document.getElementById('episodeSelect');
+  sel.innerHTML=episodes.map(e=>'<option value="'+e.id+'">'+e.id+' · '+e.title+'</option>').join('');
+  sel.value=episodes.some(e=>e.id===initial)?initial:episodes[0].id;
+  sel.onchange=()=>show(sel.value);
+  document.getElementById('sourceLink').href=cfg.file;
+  show(sel.value);
+ }catch(e){document.getElementById('script').innerHTML='<span class="error">'+e.message+'</span>'}
+}
+function show(id){
+ current=episodes.find(e=>e.id===id);if(!current)return;
+ document.getElementById('episodeId').textContent=current.id+' · '+cfg.label;
+ document.getElementById('title').textContent=current.title;
+ document.getElementById('meta').textContent=current.duration+' · '+lang.toUpperCase();
+ document.getElementById('cover').textContent=current.cover;
+ document.getElementById('script').textContent=current.script;
+ document.getElementById('caption').textContent=current.caption;
+ document.getElementById('cta').textContent=current.cta;
+ document.title=current.id+' · '+current.title;
+ document.getElementById('episodeSelect').value=id;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function setSize(){document.documentElement.style.setProperty('--size',size+'px')}
+document.getElementById('smaller').onclick=()=>{size=Math.max(22,size-2);setSize()};
+document.getElementById('larger').onclick=()=>{size=Math.min(56,size+2);setSize()};
+document.getElementById('mirror').onclick=()=>document.getElementById('script').classList.toggle('mirror');
+document.getElementById('full').onclick=()=>document.getElementById('reader').requestFullscreen?.();
+document.getElementById('speed').onchange=e=>speed=Number(e.target.value);
+function step(t){if(!scrolling)return;if(last){const dt=Math.min(40,t-last);window.scrollBy(0,speed*dt/1000)}last=t;raf=requestAnimationFrame(step)}
+document.getElementById('play').onclick=()=>{if(!scrolling){scrolling=true;last=0;raf=requestAnimationFrame(step)}};
+document.getElementById('pause').onclick=()=>{scrolling=false;cancelAnimationFrame(raf)};
+document.getElementById('reset').onclick=()=>{scrolling=false;cancelAnimationFrame(raf);window.scrollTo({top:0,behavior:'smooth'})};
+document.getElementById('copy').onclick=()=>{if(current)navigator.clipboard?.writeText(current.script).then(()=>document.getElementById('copy').textContent='COPIADO').catch(()=>{})};
+init();
+</script></body></html>
