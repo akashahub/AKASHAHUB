@@ -240,3 +240,15 @@ Contém 11 episódios (LI-015, LI-039–LI-043 e LI-071–LI-075), com 44 roteir
 **Base:** piloto e pautas editoriais existentes, página pública Essência 90 e teleprompter de referência. O conteúdo distingue escopo acordado de desenvolvimento ilimitado, e não apresenta práticas reflexivas como diagnóstico ou tratamento clínico.
 
 **Estado:** primeira versão completa; requer revisão de voz, pronúncia e aprovação pessoal. Não gravados, editados ou publicados.
+
+
+## Temporada 07 — Alinhamento Financeiro
+
+Biblioteca multilíngue: `temporada-07-alinhamento-financeiro.md`.
+
+Contém 15 episódios (LI-016, LI-044–LI-048 e LI-076–LI-084), com 60 roteiros falados adaptados em português, inglês, italiano e espanhol. Cada versão inclui capa, roteiro falado, legenda e CTA, além de objetivo editorial, direção de gravação e notas de integridade.
+
+**Base de referência:** sete módulos originais e 21 materiais de apoio, roteiros públicos-base e teleprompters internos de mentoria. Os materiais internos foram usados como referência conceitual; não foram reproduzidos como conteúdo público. A temporada aborda organização financeira, capital de segurança, criatividade, execução, relações, comunicação e negociação, visão estratégica, governança, fluxo, custos, preço, margem, metas e indicadores.
+
+**Estado:** primeira versão completa nos quatro idiomas. Revisão pessoal, leitura em voz alta e pronúncia pendentes. Não gravados, editados ou publicados. Conteúdo educativo geral; não constitui aconselhamento financeiro, contábil, tributário, jurídico ou de investimento, nem promete resultados.
+
