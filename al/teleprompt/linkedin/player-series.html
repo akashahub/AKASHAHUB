@@ -123,7 +123,7 @@ function parse(md){
   const firstLang=Object.values(langBlocks)[0]||"";
   const before=chunk.slice(0,Math.min(...Object.values(langHeading).map(re=>{const m=re.exec(chunk);return m?m.index:chunk.length})));
   const duration=(chunk.match(/\*\*Duração estimada:\*\*\s*([^\n]+)/)||[])[1]||(chunk.match(/\*\*Duração:\*\*\s*([^\n]+)/)||[])[1]||"";
-  const direction=field(before,"Direção audiovisual",["Pilar","Duração estimada","Direção"])||field(before,"Direção",["Pilar","Duração estimada"]);
+  const direction=field(before,"Direção audiovisual",["Pilar","Duração estimada","Duração-alvo","Direção"])||field(before,"Direção",["Pilar","Duração estimada","Duração-alvo","Nota","Nota de integridade"]);
   const note=(chunk.match(/\*\*Nota de integridade:\*\*\s*([\s\S]*?)(?=\n\s*---|$)/)||[])[1]||"";
   return{id:h[1],title:h[2].trim(),duration,langData,direction:direction.split("\n").filter(Boolean),notes:clean(note)};
  }).filter(e=>e&&Object.values(e.langData).some(v=>v.script));
