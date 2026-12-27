@@ -1,7 +1,14 @@
 # LinkedIn Video Studio — Season 01
 ## Start Building · English recording scripts
 
-**Language strategy:** English is the primary language for international reach. These are spoken adaptations, not literal translations. Keep the delivery conversational, clear and grounded. The professional positioning is **Digital Ecosystem Architect | Business Development | Software · AI · Automation · Growth**.
+**Language strategy:**
+
+**Profile introduction (integrated from the international LinkedIn strategy):**
+
+Digital Ecosystem Architect focused on the intersection of business strategy, customer experience and technology. I work on digital systems, AI-enabled workflows and practical solutions that help businesses organize, operate and grow. Founder of Akasha Hub. Open to professional opportunities, collaborations and projects where I can contribute, learn and build with a team.
+
+**Core signature:** *Building businesses, digital systems and meaningful ventures.*
+ English is the primary language for international reach. These are spoken adaptations, not literal translations. Keep the delivery conversational, clear and grounded. The professional positioning is **Digital Ecosystem Architect | Business Development | Software · AI · Automation · Growth**.
 
 ### LI-001 — Career and building a business don't have to compete
 **Cover:** CAREER OR BUSINESS?
