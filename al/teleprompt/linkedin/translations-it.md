@@ -1,7 +1,14 @@
 # LinkedIn Video Studio — Stagione 01
 ## Iniziare a costruire · Copioni per la registrazione in italiano
 
-**Strategia linguistica:** l'italiano è il secondo asse strategico, con attenzione al mercato italiano ed europeo. I testi sono adattamenti orali, non traduzioni letterali. Il tono deve essere naturale, professionale e concreto. Posizionamento: **Architetto di Ecosistemi Digitali | Sviluppo Business | Software · IA · Automazione · Crescita**.
+**Strategia linguistica:**
+
+**Presentazione professionale (integrata dalla strategia LinkedIn internazionale):**
+
+Architetto di Ecosistemi Digitali, con un interesse particolare per l'integrazione tra strategia aziendale, esperienza del cliente e tecnologia. Mi occupo di sistemi digitali, flussi di lavoro supportati dall'intelligenza artificiale e soluzioni pratiche che aiutano le imprese a organizzarsi, operare e crescere. Fondatore di Akasha Hub. Aperto a opportunità professionali, collaborazioni e progetti in cui poter contribuire, imparare e crescere insieme a un team.
+
+**Firma:** *Costruire imprese, sistemi digitali e progetti che generano valore.*
+ l'italiano è il secondo asse strategico, con attenzione al mercato italiano ed europeo. I testi sono adattamenti orali, non traduzioni letterali. Il tono deve essere naturale, professionale e concreto. Posizionamento: **Architetto di Ecosistemi Digitali | Sviluppo Business | Software · IA · Automazione · Crescita**.
 
 ### LI-001 — Carriera e impresa non devono essere in competizione
 **Copertina:** CARRIERA O IMPRESA?
