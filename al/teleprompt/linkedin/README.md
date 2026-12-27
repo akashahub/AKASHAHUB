@@ -252,3 +252,14 @@ Contém 15 episódios (LI-016, LI-044–LI-048 e LI-076–LI-084), com 60 roteir
 
 **Estado:** primeira versão completa nos quatro idiomas. Revisão pessoal, leitura em voz alta e pronúncia pendentes. Não gravados, editados ou publicados. Conteúdo educativo geral; não constitui aconselhamento financeiro, contábil, tributário, jurídico ou de investimento, nem promete resultados.
 
+
+
+## Temporada 08 — Império Digital & Expansão
+
+Biblioteca multilíngue: `temporada-08-imperio-digital-expansao.md`.
+
+Contém 10 episódios (LI-017, LI-049–LI-053 e LI-085–LI-088), com 40 roteiros falados adaptados em português, inglês, italiano e espanhol. Cada versão inclui capa, roteiro falado, legenda e CTA, além de objetivo editorial, direção audiovisual e notas de integridade.
+
+**Base de referência:** piloto LI-017 e pautas editoriais LI-049–LI-053, estrutura da fase Império Digital e teleprompters internos dos encontros 03, 10, 13 e 18. Os materiais privados de condução foram usados como referência conceitual, sem reprodução literal.
+
+**Estado:** primeira versão completa nos quatro idiomas. Revisão pessoal, leitura em voz alta e pronúncia pendentes. Não gravados, editados ou publicados. Não apresentar funcionalidades como publicadas sem validação; não prometer vendas, leads ou crescimento. Expansão internacional exige adaptação e validação local.
