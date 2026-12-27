@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100e15"><meta name="robots" content="noindex,nofollow">
+<title>Teleprompter · LinkedIn Video Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#100e15;--panel:#1c1922;--panel2:#25202e;--ink:#f4f0e8;--muted:#b9b1c0;--line:#3a3342;--gold:#d9bb7a;--violet:#b49acb;--size:38px;--measure:25ch;--leading:1.58}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 82% -12%,#38284b 0,transparent 40%),var(--bg);color:var(--ink);font:15px/1.6 "DM Sans",sans-serif}
+a{color:var(--gold);text-decoration:none}
+button,select{font:11px "IBM Plex Mono",monospace}
+.top{position:sticky;top:0;z-index:20;min-height:58px;padding:12px 20px;background:#100e15ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:italic 23px "Instrument Serif",serif}.brand small,.mono{font:9px "IBM Plex Mono",monospace;color:var(--gold);letter-spacing:.13em}
+.layout{width:min(1360px,calc(100% - 30px));margin:auto;display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding:20px 0 48px;align-items:start}
+.side,.reader{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:3px}
+.side{padding:20px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.kicker{font:9px "IBM Plex Mono",monospace;color:var(--gold);letter-spacing:.15em;text-transform:uppercase}
+.side h1{font:36px/1.02 "Instrument Serif",serif;margin:12px 0 8px}
+.meta{font-size:12px;color:var(--muted);line-height:1.6}
+.hook{border-left:2px solid var(--violet);padding:8px 0 8px 12px;margin:18px 0;color:#e7ddec;font:italic 19px/1.35 "Instrument Serif",serif}
+.field{display:block;margin:15px 0 6px}
+.field span{display:block;margin-bottom:7px}
+select{width:100%;background:#211d29;border:1px solid var(--line);color:var(--ink);padding:11px 12px;border-radius:2px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:15px 0}
+.controls button,.speed button{background:#292431;border:1px solid var(--line);color:var(--ink);padding:11px 9px;cursor:pointer;transition:border-color .15s,background .15s}
+.controls button:hover,.controls button:focus-visible{border-color:var(--gold);background:#342c3c}
+.controls .wide{grid-column:span 2}
+.speedline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 5px}
+.speedline select{width:150px}
+.tip{font-size:11px;color:var(--muted);line-height:1.6;margin:16px 0 0}
+.reader{padding:clamp(24px,5vw,70px);min-height:calc(100vh - 100px)}
+.readerTop{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.cover{font:10px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.duration{font:9px "IBM Plex Mono",monospace;color:var(--muted)}
+.script{font-size:var(--size);line-height:var(--leading);letter-spacing:.002em;max-width:var(--measure);margin:42px auto 58px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:500}
+.script.mirror{transform:scaleX(-1)}
+.section{max-width:760px;margin:40px auto 0;border-top:1px solid var(--line);padding-top:20px}
+.section h2{font:27px "Instrument Serif",serif;margin:0 0 12px}
+.section p{font-size:14px;color:#d5ced9;white-space:pre-wrap}
+.section .label{font:9px "IBM Plex Mono",monospace;color:var(--gold);letter-spacing:.13em;margin:20px 0 5px}
+.direction{padding:12px 0;border-bottom:1px solid #39313f;color:#d5ced9;font-size:13px}
+.footer{padding:0 15px 25px;text-align:center;color:var(--muted);font:9px "IBM Plex Mono",monospace}
+.error{color:#ffb7b7;padding:24px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:relative;top:auto;max-height:none}.reader{min-height:65vh}.script{max-width:24ch;margin-top:30px}}
+@media(max-width:520px){.top{padding:10px 14px}.brand{font-size:20px}.layout{width:calc(100% - 18px);padding-top:10px}.side{padding:15px}.side h1{font-size:31px}.reader{padding:22px 15px}.script{font-size:30px;max-width:22ch;line-height:1.52;margin:28px auto 42px}.readerTop{align-items:flex-start;flex-direction:column;gap:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="catalogo.html">LinkedIn Video Studio <small>· AKASHA HUB</small></a><span class="mono">MODO TELEPROMPTER</span></header>
+<main class="layout">
+<aside class="side">
+ <div class="kicker" id="seasonLabel">CARREGANDO TEMPORADA</div>
+ <div class="kicker" id="episodeId" style="margin-top:12px">LI---</div>
+ <h1 id="title">Abrindo roteiro…</h1>
+ <div class="meta" id="meta">Preparando biblioteca de gravação.</div>
+ <div class="hook" id="hook"></div>
+ <label class="field"><span class="kicker">IDIOMA</span><select id="language"><option value="pt">Português · Brasil</option><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option></select></label>
+ <label class="field"><span class="kicker">EPISÓDIO</span><select id="episode"></select></label>
+ <div class="controls">
+  <button id="smaller">A− · DIMINUIR</button><button id="larger">A+ · AUMENTAR</button>
+  <button id="mirror">ESPELHAR</button><button id="full">TELA CHEIA</button>
+  <button id="play">▶ ROLAR</button><button id="pause">Ⅱ PAUSAR</button>
+  <button id="reset" class="wide">↺ VOLTAR AO INÍCIO</button>
+ </div>
+ <div class="speedline"><span class="kicker">VELOCIDADE</span><select id="speed"><option value="10">Lenta</option><option value="22" selected>Normal</option><option value="36">Rápida</option><option value="52">Muito rápida</option></select></div>
+ <p class="tip">Dica de gravação: mantenha o texto próximo da lente, escolha um tamanho confortável e fale com naturalidade. Use a rolagem como apoio — não como obrigação de leitura mecânica.</p>
+ <p class="tip"><a id="source" href="#" target="_blank" rel="noopener">ABRIR BIBLIOTECA ORIGINAL ↗</a></p>
+</aside>
+<section class="reader" id="reader">
+ <div class="readerTop"><span class="cover" id="cover">ROTEIRO FALADO</span><span class="duration" id="duration"></span></div>
+ <div class="script" id="script">Carregando texto…</div>
+ <section class="section"><h2>Direção de gravação</h2><div id="direction"></div></section>
+ <section class="section"><h2>Publicação</h2><div class="label">LEGENDA</div><p id="caption"></p><div class="label">CTA</div><p id="cta"></p><div class="label">NOTA DE INTEGRIDADE</div><p id="notes"></p><button id="copy" style="background:var(--gold);color:#17131b;border:0;padding:11px 14px;cursor:pointer;font:10px 'IBM Plex Mono',monospace">COPIAR ROTEIRO</button></section>
+</section>
+</main>
+<div class="footer">AKASHA HUB · ARQUITETURA DIGITAL DE TELEPROMPTER · LINKEDIN VIDEO STUDIO</div>
+<script>
+const seasons={
+ 2:{name:"Capacidades em Prática",file:"temporada-02-capacidades-em-pratica.md"},
+ 3:{name:"Por Trás da Arquitetura",file:"temporada-03-por-tras-da-arquitetura.md"},
+ 4:{name:"Construindo Legados",file:"temporada-04-construindo-legados.md"},
+ 5:{name:"Arquitetura de Legado",file:"temporada-05-arquitetura-de-legado.md"},
+ 6:{name:"Arquitetura de Essência",file:"temporada-06-arquitetura-de-essencia.md"},
+ 7:{name:"Alinhamento Financeiro",file:"temporada-07-alinhamento-financeiro.md"},
+ 8:{name:"Império Digital & Expansão",file:"temporada-08-imperio-digital-expansao.md"}
+};
+const langNames={pt:"Português · Brasil",en:"English",it:"Italiano",es:"Español"};
+const langHeading={pt:/^### Português.*\(PT\)\s*$/m,en:/^### English.*\(EN\)\s*$/m,it:/^### Italiano.*\(IT\)\s*$/m,es:/^### Español.*\(ES\)\s*$/m};
+const params=new URLSearchParams(location.search);
+const seasonNo=Number(params.get("season")||8);
+const cfg=seasons[seasonNo];
+let episodes=[],current=null,scrolling=false,raf=null,last=0,speed=22,size=38,language=params.get("lang")||"pt";
+const $=id=>document.getElementById(id);
+function clean(s){return (s||"").replace(/^\s+|\s+$/g,"").replace(/\r/g,"")}
+function between(text,startRe,endRe){const m=startRe.exec(text);if(!m)return"";const start=m.index+m[0].length;const tail=text.slice(start);const e=endRe?endRe.exec(tail):null;return clean(tail.slice(0,e?e.index:tail.length))}
+function field(block,label,nextLabels){const re=new RegExp("\\*\\*"+label+"(?::)?\\*\\*\\s*");const m=re.exec(block);if(!m)return"";const start=m.index+m[0].length;const tail=block.slice(start);let end=tail.length;for(const next of nextLabels){const x=new RegExp("\\*\\*"+next+"(?::)?\\*\\*").exec(tail);if(x&&x.index<end)end=x.index}return clean(tail.slice(0,end))}
+function parse(md){
+ const chunks=md.split(/(?=^## LI-\d+ — )/m).filter(x=>/^## LI-\d+ — /m.test(x));
+ return chunks.map(chunk=>{
+  const h=chunk.match(/^## (LI-\d+) — (.+)$/m);if(!h)return null;
+  const languageBlocks={};
+  for(const key of Object.keys(langHeading)){
+   const re=langHeading[key],m=re.exec(chunk);if(!m)continue;
+   const start=m.index+m[0].length;
+   const rest=chunk.slice(start);
+   const next=/^### (?:Português|English|Italiano|Español).*$/m.exec(rest);
+   const end=next?start+next.index:rest.length;
+   languageBlocks[key]=chunk.slice(start,start+(next?next.index:rest.length));
+  }
+  const langData={};
+  for(const [key,block] of Object.entries(languageBlocks)){
+   const script=field(block,"Roteiro falado",["Legenda","CTA","Nota de integridade"]);
+   const caption=field(block,"Legenda",["CTA","Nota de integridade"]);
+   const cta=field(block,"CTA",["Nota de integridade","Capa","Roteiro falado","Legenda"]).split("\n")[0];
+   const cover=field(block,key==="en"?"Cover":key==="it"?"Copertina":key==="es"?"Portada":"Capa",["Roteiro falado","Script","Copione","Guion"]);
+   langData[key]={script,caption,cta,cover};
+  }
+  const firstLang=Object.values(langBlocks)[0]||"";
+  const before=chunk.slice(0,Math.min(...Object.values(langHeading).map(re=>{const m=re.exec(chunk);return m?m.index:chunk.length})));
+  const duration=(chunk.match(/\*\*Duração estimada:\*\*\s*([^\n]+)/)||[])[1]||(chunk.match(/\*\*Duração:\*\*\s*([^\n]+)/)||[])[1]||"";
+  const direction=field(before,"Direção audiovisual",["Pilar","Duração estimada","Direção"])||field(before,"Direção",["Pilar","Duração estimada"]);
+  const note=(chunk.match(/\*\*Nota de integridade:\*\*\s*([\s\S]*?)(?=\n\s*---|$)/)||[])[1]||"";
+  return{id:h[1],title:h[2].trim(),duration,langData,direction:direction.split("\n").filter(Boolean),notes:clean(note)};
+ }).filter(e=>e&&Object.values(e.langData).some(v=>v.script));
+}
+async function init(){
+ if(!cfg){$("script").innerHTML='<span class="error">Temporada não encontrada.</span>';return}
+ $("seasonLabel").textContent="TEMPORADA "+String(seasonNo).padStart(2,"0")+" · "+cfg.name;
+ $("language").value=language;
+ try{
+  const response=await fetch("./"+cfg.file);if(!response.ok)throw Error("Não foi possível carregar a biblioteca desta temporada.");
+  episodes=parse(await response.text());
+  if(!episodes.length)throw Error("Nenhum roteiro completo foi identificado nesta biblioteca.");
+  $("source").href=cfg.file;
+  $("episode").innerHTML=episodes.map(e=>'<option value="'+e.id+'">'+e.id+' · '+e.title.replace(/</g,"&lt;")+'</option>').join("");
+  const wanted=params.get("id")||episodes[0].id;
+  $("episode").value=episodes.some(e=>e.id===wanted)?wanted:episodes[0].id;
+  $("episode").onchange=()=>show($("episode").value);
+  $("language").onchange=()=>{language=$("language").value;show($("episode").value)};
+  show($("episode").value);
+ }catch(error){$("script").innerHTML='<span class="error">'+error.message+'</span>'}
+}
+function show(id){
+ current=episodes.find(e=>e.id===id);if(!current)return;
+ const data=current.langData[language]||current.langData.pt||Object.values(current.langData)[0];
+ if(!data||!data.script){$("script").textContent="Esta versão de idioma ainda não está disponível neste episódio.";return}
+ $("episodeId").textContent=current.id;
+ $("title").textContent=current.title;
+ $("meta").textContent=cfg.name+" · "+langNames[language]+" · "+current.duration;
+ $("hook").textContent=data.script.split(/[.!?\n]/).filter(Boolean)[0]||"";
+ $("cover").textContent=data.cover||"ROTEIRO FALADO";
+ $("duration").textContent=current.duration;
+ $("script").textContent=data.script;
+ $("caption").textContent=data.caption;
+ $("cta").textContent=data.cta;
+ $("notes").textContent=current.notes||"Revise nomes, exemplos e afirmações antes de gravar.";
+ $("direction").innerHTML=current.direction.map((line,i)=>'<div class="direction"><span class="kicker">ORIENTAÇÃO '+String(i+1).padStart(2,"0")+'</span><br>'+line.replace(/</g,"&lt;")+'</div>').join("")||'<div class="direction">Fale com naturalidade e preserve as pausas.</div>';
+ $("episode").value=id;
+ document.title=current.id+" · "+current.title+" · Teleprompter";
+ $("script").classList.remove("mirror");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function setSize(){document.documentElement.style.setProperty("--size",size+"px")}
+$("smaller").onclick=()=>{size=Math.max(22,size-2);setSize()};
+$("larger").onclick=()=>{size=Math.min(64,size+2);setSize()};
+$("mirror").onclick=()=> $("script").classList.toggle("mirror");
+$("full").onclick=()=> $("reader").requestFullscreen?.();
+$("speed").onchange=e=>speed=Number(e.target.value);
+function step(t){if(!scrolling)return;if(last){const dt=Math.min(40,t-last);window.scrollBy(0,speed*dt/1000)}last=t;raf=requestAnimationFrame(step)}
+$("play").onclick=()=>{if(!scrolling){scrolling=true;last=0;raf=requestAnimationFrame(step)}};
+$("pause").onclick=()=>{scrolling=false;cancelAnimationFrame(raf)};
+$("reset").onclick=()=>{scrolling=false;cancelAnimationFrame(raf);window.scrollTo({top:0,behavior:"smooth"})};
+$("copy").onclick=()=>{if(current){const d=current.langData[language]||current.langData.pt;navigator.clipboard?.writeText(d.script).then(()=>$("copy").textContent="COPIADO").catch(()=>{})}};
+init();
+</script>
+</body></html>
