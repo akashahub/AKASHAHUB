@@ -129,3 +129,23 @@ Os 10 roteiros da Temporada 01 são primeiras versões completas, prontos para l
 - `player.html`: teleprompter com tamanho de texto, espelhamento, velocidade e rolagem.
 - `episodes.json`: dados editoriais e roteiros completos.
 - `README.md`: briefing mestre e regras de continuidade.
+
+
+## Arquitetura editorial ampliada — 8 temporadas
+
+O mapa completo está em `linhas-editoriais.html` e é acessível pelo dashboard. Ele preserva a Temporada 01 e organiza oito linhas conectadas:
+
+1. Começar a Construir — marca pessoal e carreira (10 episódios existentes).
+2. Capacidades em Prática — demonstração da vitrine de capacidades.
+3. Por Trás da Arquitetura — fundamentos, referências e modelos.
+4. Construindo Legados — aplicações, documentação e continuidade.
+5. Arquitetura de Legado — história, origem, cinco fases, experiência de 12 meses, condições comerciais e encerramento.
+6. Arquitetura de Essência — Essência 90, plano combinado de 90 dias e 12 encontros individuais.
+7. Alinhamento Financeiro — sete módulos, materiais, aplicação e fechamento da fase.
+8. Império Digital & Expansão — ativos, sistemas, distribuição e crescimento.
+
+O mapa é uma arquitetura editorial, não uma afirmação de que todos os episódios estejam roteirizados, gravados ou publicados. Antes de escrever conteúdos comerciais ou operacionais, validar valores, encontros, entregáveis, acesso e encerramento nas fontes vigentes de /al/central, Gestão de Acessos do AF Plataforma e páginas públicas. Referências a André Diamand e Sexy Canvas dependem da recuperação e conferência dos materiais originais. Preservar integridade: distinguir ciência estabelecida, modelo autoral, hipótese e linguagem simbólica.
+
+### Novo arquivo
+
+- `linhas-editoriais.html`: mapa visual das oito temporadas, arquitetura narrativa, formato de episódio, regras de integridade e fontes internas a consolidar.
