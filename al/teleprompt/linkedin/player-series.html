@@ -90,7 +90,8 @@ const seasons={
  8:{name:"Império Digital & Expansão",file:"temporada-08-imperio-digital-expansao.md"}
 };
 const langNames={pt:"Português · Brasil",en:"English",it:"Italiano",es:"Español"};
-const langHeading={pt:/^### Português.*\(PT\)\s*$/m,en:/^### English.*\(EN\)\s*$/m,it:/^### Italiano.*\(IT\)\s*$/m,es:/^### Español.*\(ES\)\s*$/m};
+const langHeading={pt:/^### (?:PT\\s*[·—-]\\s*Português|Português.*\\(PT\\)).*$/m,en:/^### (?:EN\\s*[·—-]\\s*English|English.*\\(EN\\)).*$/m,it:/^### (?:IT\\s*[·—-]\\s*Italiano|Italiano.*\\(IT\\)).*$/m,es:/^### (?:ES\\s*[·—-]\\s*Español|Español.*\\(ES\\)).*$/m};
+const aliases={pt:{script:["Roteiro falado","Roteiro"],cover:["Capa"],caption:["Legenda","Caption"],cta:["CTA"]},en:{script:["Roteiro falado","Roteiro","Script"],cover:["Cover","Capa"],caption:["Caption","Legenda"],cta:["CTA"]},it:{script:["Roteiro falado","Roteiro","Copione"],cover:["Copertina","Capa"],caption:["Didascalia","Legenda"],cta:["CTA"]},es:{script:["Roteiro falado","Roteiro","Guion"],cover:["Portada","Capa"],caption:["Texto de publicación","Texto","Legenda"],cta:["CTA"]}};
 const params=new URLSearchParams(location.search);
 const seasonNo=Number(params.get("season")||8);
 const cfg=seasons[seasonNo];
@@ -100,32 +101,31 @@ function clean(s){return (s||"").replace(/^\s+|\s+$/g,"").replace(/\r/g,"")}
 function between(text,startRe,endRe){const m=startRe.exec(text);if(!m)return"";const start=m.index+m[0].length;const tail=text.slice(start);const e=endRe?endRe.exec(tail):null;return clean(tail.slice(0,e?e.index:tail.length))}
 function field(block,label,nextLabels){const re=new RegExp("\\*\\*"+label+"(?::)?\\*\\*\\s*");const m=re.exec(block);if(!m)return"";const start=m.index+m[0].length;const tail=block.slice(start);let end=tail.length;for(const next of nextLabels){const x=new RegExp("\\*\\*"+next+"(?::)?\\*\\*").exec(tail);if(x&&x.index<end)end=x.index}return clean(tail.slice(0,end))}
 function parse(md){
- const chunks=md.split(/(?=^## LI-\d+ — )/m).filter(x=>/^## LI-\d+ — /m.test(x));
+ const chunks=md.split(/(?=^#{1,2} LI-\\d+ — )/m).filter(x=>/^#{1,2} LI-\\d+ — /m.test(x));
  return chunks.map(chunk=>{
-  const h=chunk.match(/^## (LI-\d+) — (.+)$/m);if(!h)return null;
+  const h=chunk.match(/^#{1,2} (LI-\\d+) — (.+)$/m);if(!h)return null;
   const languageBlocks={};
   for(const key of Object.keys(langHeading)){
-   const re=langHeading[key],m=re.exec(chunk);if(!m)continue;
-   const start=m.index+m[0].length;
-   const rest=chunk.slice(start);
-   const next=/^### (?:Português|English|Italiano|Español).*$/m.exec(rest);
-   const end=next?start+next.index:rest.length;
-   languageBlocks[key]=chunk.slice(start,start+(next?next.index:rest.length));
+   const m=langHeading[key].exec(chunk);if(!m)continue;
+   const start=m.index+m[0].length,rest=chunk.slice(start);
+   const next=/^### (?:PT|EN|IT|ES)\\s*[·—-]|^### (?:Português|English|Italiano|Español)/m.exec(rest);
+   languageBlocks[key]=rest.slice(0,next?next.index:rest.length);
   }
   const langData={};
   for(const [key,block] of Object.entries(languageBlocks)){
-   const script=field(block,"Roteiro falado",["Legenda","CTA","Nota de integridade"]);
-   const caption=field(block,"Legenda",["CTA","Nota de integridade"]);
-   const cta=field(block,"CTA",["Nota de integridade","Capa","Roteiro falado","Legenda"]).split("\n")[0];
-   const cover=field(block,key==="en"?"Cover":key==="it"?"Copertina":key==="es"?"Portada":"Capa",["Roteiro falado","Script","Copione","Guion"]);
+   const names=aliases[key];
+   const script=names.script.map(label=>field(block,label,["Legenda","Caption","Didascalia","Texto de publicación","Texto","CTA","Nota","Nota de integridade"])).find(Boolean)||"";
+   const caption=names.caption.map(label=>field(block,label,["CTA","Nota","Nota de integridade"])).find(Boolean)||"";
+   const cta=field(block,"CTA",["Nota","Nota de integridade"]).split("\\n")[0];
+   const cover=names.cover.map(label=>field(block,label,[...names.script,"Roteiro falado","Script","Copione","Guion"])).find(Boolean)||"";
    langData[key]={script,caption,cta,cover};
   }
-  const firstLang=Object.values(langBlocks)[0]||"";
-  const before=chunk.slice(0,Math.min(...Object.values(langHeading).map(re=>{const m=re.exec(chunk);return m?m.index:chunk.length})));
-  const duration=(chunk.match(/\*\*Duração estimada:\*\*\s*([^\n]+)/)||[])[1]||(chunk.match(/\*\*Duração:\*\*\s*([^\n]+)/)||[])[1]||"";
+  const firstLangAt=Math.min(...Object.values(langHeading).map(re=>{const m=re.exec(chunk);return m?m.index:chunk.length}));
+  const before=chunk.slice(0,firstLangAt);
+  const duration=(chunk.match(/\\*\\*Duração(?: estimada|[- ]alvo)?:\\*\\*\\s*([^\\n]+)/)||[])[1]||"55–75 s";
   const direction=field(before,"Direção audiovisual",["Pilar","Duração estimada","Duração-alvo","Direção"])||field(before,"Direção",["Pilar","Duração estimada","Duração-alvo","Nota","Nota de integridade"]);
-  const note=(chunk.match(/\*\*Nota de integridade:\*\*\s*([\s\S]*?)(?=\n\s*---|$)/)||[])[1]||"";
-  return{id:h[1],title:h[2].trim(),duration,langData,direction:direction.split("\n").filter(Boolean),notes:clean(note)};
+  const note=(chunk.match(/\\*\\*(?:Nota de integridade|Nota):\\*\\*\\s*([\\s\\S]*?)(?=\\n\\s*---|$)/)||[])[1]||"";
+  return{id:h[1],title:h[2].trim(),duration,langData,direction:clean(direction).split("\\n").filter(Boolean),notes:clean(note)};
  }).filter(e=>e&&Object.values(e.langData).some(v=>v.script));
 }
 async function init(){
