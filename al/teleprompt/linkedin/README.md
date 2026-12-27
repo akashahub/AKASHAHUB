@@ -1,0 +1,131 @@
+# LinkedIn Video Studio — Central Editorial & Teleprompter
+
+**Projeto:** Akasha Hub · Arquitetura de Legado  
+**Rota:** `/al/teleprompt/linkedin/`  
+**Repositório:** `akashahub/AKASHAHUB`  
+**Idioma de gravação inicial:** Português (Brasil)  
+**Posicionamento do perfil:** inglês como idioma principal de expansão; italiano como eixo estratégico; português como base; espanhol como mercado complementar.
+
+## Missão
+
+Transformar o LinkedIn em um canal contínuo de reputação profissional, demonstração de capacidade, networking, empregabilidade, atração de oportunidades e documentação pública da construção da Akasha Hub.
+
+Esta central é exclusiva dos vídeos do LinkedIn. Não substitui a Akasha TV nem a biblioteca histórica de teleprompters.
+
+## Referência que originou a estratégia
+
+Em 26/12/2026, o usuário compartilhou a transcrição de um vídeo sobre Lara: ela começou usando o LinkedIn para procurar emprego, passou a publicar conteúdo educativo, atraiu leads e oportunidades e evoluiu de freelancer para dona de agência e empreendedora em série. A primeira publicação buscava 500 conexões e atingiu esse objetivo em dois dias.
+
+**Insight extraído:** o LinkedIn pode deixar de ser apenas um currículo digital e se tornar um canal de construção pública de reputação, distribuição de conhecimento e atração de oportunidades.
+
+**Adaptação própria:** documentar a trajetória profissional e a construção real da Akasha Hub/Arquitetura de Legado. Mostrar estudos, decisões, protótipos, processos, testes, soluções e aprendizados. Não copiar a trajetória da referência, não prometer resultados semelhantes e não performar uma autoridade artificial.
+
+## Posicionamento
+
+A marca pessoal integra três dimensões:
+1. Profissional: atendimento, relacionamento, vendas, operações e desenvolvimento de negócios.
+2. Tecnológica: software, IA, automação, sistemas digitais e infraestrutura.
+3. Empresarial: fundador e construtor da Akasha Hub, ecossistemas digitais e Arquitetura de Legado.
+
+A narrativa deve apoiar a procura por emprego e, ao mesmo tempo, demonstrar capacidade para projetos, negócios e oportunidades internacionais. Não sugerir que o usuário está indisponível para integrar equipes. Não inventar fluência, certificações, resultados, clientes ou funcionalidades.
+
+## Pilares editoriais
+
+- **Business & Strategy:** estratégia, operações, vendas, experiência do cliente e desenvolvimento de negócios.
+- **Technology & AI:** IA, automação, software, ferramentas e processos.
+- **Digital Ecosystems:** Akasha Hub, Arquitetura de Legado, construção de produtos e sistemas.
+- **International Career:** idiomas, carreira, integração cultural e oportunidades internacionais.
+
+## Temporada 01 — 10 vídeos de abertura
+
+| ID | Título | Pilar | Duração |
+|---|---|---|---|
+| LI-001 | Carreira e construção não precisam competir | International Career | 60–75 s |
+| LI-002 | Seu perfil diz o que você sabe. Seu conteúdo mostra como você pensa. | Business & Strategy | 45–60 s |
+| LI-003 | Você não precisa esperar ter chegado para documentar a construção | Digital Ecosystems | 50–65 s |
+| LI-004 | Ter ferramentas digitais não significa ter um ecossistema | Digital Ecosystems | 55–70 s |
+| LI-005 | Inteligência artificial não conserta um processo confuso | Technology & AI | 50–65 s |
+| LI-006 | O problema nem sempre é falta de ferramenta. É falta de conexão. | Business & Strategy | 50–65 s |
+| LI-007 | Atendimento também é inteligência de negócio | Business & Strategy | 55–70 s |
+| LI-008 | Um perfil internacional precisa ser compreendido em cada idioma | International Career | 45–60 s |
+| LI-009 | O que eu levo para uma equipe | International Career | 50–65 s |
+| LI-010 | O que estou construindo com a Akasha Hub | Digital Ecosystems | 60–80 s |
+
+Os roteiros completos, direções, legendas, CTAs e notas de integridade estão em `episodes.json`. A interface `player.html` carrega cada roteiro em modo teleprompter.
+
+## Estrutura de cada vídeo
+
+Cada episódio deve conter:
+1. Objetivo editorial e público.
+2. Gancho inicial.
+3. Roteiro falado completo, com frases curtas e quebras para leitura.
+4. Direção de interpretação.
+5. Direção audiovisual e sugestões de B-roll.
+6. Texto de capa.
+7. Legenda para publicação.
+8. CTA contextual (não obrigatório).
+9. Notas de integridade e checagens.
+10. Status de produção: pauta, roteiro, revisão, pronto para gravar, gravado, editado, aprovado, publicado.
+
+## Direção de escrita e apresentação
+
+- Linguagem falada, natural, simples, inteligente e direta.
+- Uma ideia central por vídeo.
+- Gancho específico nos primeiros segundos; evitar introduções longas.
+- Frases curtas e parágrafos pequenos para facilitar leitura no teleprompter.
+- Explicar termos técnicos com exemplos cotidianos.
+- Persuadir por clareza, raciocínio e demonstração — não por exagero.
+- Evitar jargões, autoajuda genérica, frases vazias e tom de guru.
+- Não inventar histórias pessoais. Se uma vivência específica for necessária, solicitar ao usuário.
+- Não transformar todos os vídeos em propaganda da Akasha.
+- Variar CTAs; não pedir comentário/curtida por hábito.
+
+## Direção de gravação
+
+- Formato-base: vertical 9:16.
+- Enquadramento: plano médio/close, lente na altura dos olhos.
+- Áudio limpo e luz frontal suave; fundo simples e coerente com a identidade.
+- Gravar em lotes de 3 a 5 vídeos.
+- Fazer uma tomada principal e, se necessário, uma segunda tomada mais espontânea.
+- Usar B-roll real: telas, protótipos, notas, fluxos e bastidores autorizados.
+- Legendas revisadas e legíveis.
+- Não usar trilha ou efeitos para compensar um roteiro fraco.
+- O texto do teleprompter deve ser lido como apoio, não como locução rígida. Fazer pausas naturais.
+
+## Idiomas e distribuição
+
+A primeira leva será gravada em português para preservar naturalidade, clareza e autenticidade. O perfil principal poderá estar em inglês sem exigir que todos os primeiros vídeos sejam falados em inglês.
+
+Depois de validar os roteiros e a entrega em português:
+- Criar versões adaptadas em inglês, com revisão linguística e gravação confortável.
+- Criar adaptações em italiano e espanhol quando houver contexto e qualidade de comunicação.
+- Usar legendas traduzidas como ponte inicial, sem afirmar fluência não comprovada.
+- Não fazer tradução literal quando o contexto cultural exigir adaptação.
+
+## Cadência inicial sugerida
+
+- Publicar 2 a 3 vídeos por semana durante quatro semanas.
+- Alternar os quatro pilares.
+- Observar retenção, visualizações qualificadas, visitas ao perfil, novas conexões relevantes, comentários, mensagens e oportunidades.
+- Não avaliar a estratégia apenas por visualizações.
+- Ajustar ganchos, duração e clareza com base em sinais reais.
+
+## Integridade e proteção
+
+- Distinguir o que existe, o que está em desenvolvimento e o que é hipótese.
+- Não exibir dados pessoais, credenciais, informações de clientes ou telas privadas.
+- Não afirmar resultados financeiros ou operacionais sem medição.
+- Não apresentar funcionalidades da Akasha como prontas se ainda estiverem em desenvolvimento.
+- Não prometer que conteúdo gera emprego, leads ou vendas automaticamente.
+- Não confundir visualizações com oportunidade qualificada.
+
+## Status inicial
+
+Os 10 roteiros da Temporada 01 são primeiras versões completas, prontos para leitura crítica e personalização de voz. Ainda não estão gravados, editados ou publicados. Antes de cada gravação, revisar nomes, exemplos, telas e afirmações factuais.
+
+## Arquivos
+
+- `index.html`: dashboard editorial.
+- `player.html`: teleprompter com tamanho de texto, espelhamento, velocidade e rolagem.
+- `episodes.json`: dados editoriais e roteiros completos.
+- `README.md`: briefing mestre e regras de continuidade.
