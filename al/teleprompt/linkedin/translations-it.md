@@ -335,7 +335,7 @@ Volevo riunire diverse parti di un percorso più ampio in un unico ecosistema.
 
 Akasha Hub è un'iniziativa che sto sviluppando per collegare crescita personale, costruzione d'impresa e ingegneria digitale.
 
-Una delle sue strutture centrali è l'Architettura del Lascito, o Arquitetura de Legado.
+Una delle sue strutture centrali è il percorso chiamato Arquitetura de Legado.
 
 È organizzata in cinque grandi fasi:
 
