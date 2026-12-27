@@ -830,7 +830,7 @@ Registrar ingresos y gastos es importante, pero los registros por sí solos no e
 
 **Roteiro falado:**
 
-Imagine que os atrasos de entrega aumentaram. O dado é um sinal, não una resposta pronta. Investigue se a causa está na capacidade, no processo, no fornecedor ou no prazo prometido. Depois, escolha uma ação e acompanhe se ela mudou o resultado. O mesmo vale para margem, custos e recebimentos. Não acumule indicadores sem propósito. Pergunte sempre: que decisão este número ajuda a tomar?
+Imagine que os atrasos de entrega aumentaram. O dado é um sinal, não uma resposta pronta. Investigue se a causa está na capacidade, no processo, no fornecedor ou no prazo prometido. Depois, escolha uma ação e acompanhe se ela mudou o resultado. O mesmo vale para margem, custos e recebimentos. Não acumule indicadores sem propósito. Pergunte sempre: que decisão este número ajuda a tomar?
 
 **Legenda:** Indicadores devem ajudar a investigar causas e escolher ações.
 
