@@ -263,3 +263,20 @@ Contém 10 episódios (LI-017, LI-049–LI-053 e LI-085–LI-088), com 40 roteir
 **Base de referência:** piloto LI-017 e pautas editoriais LI-049–LI-053, estrutura da fase Império Digital e teleprompters internos dos encontros 03, 10, 13 e 18. Os materiais privados de condução foram usados como referência conceitual, sem reprodução literal.
 
 **Estado:** primeira versão completa nos quatro idiomas. Revisão pessoal, leitura em voz alta e pronúncia pendentes. Não gravados, editados ou publicados. Não apresentar funcionalidades como publicadas sem validação; não prometer vendas, leads ou crescimento. Expansão internacional exige adaptação e validação local.
+
+
+## Arquitetura digital dos teleprompters — padrão visual e funcional
+
+A partir da central de gravação, todos os episódios das Temporadas 02–08 abrem em `player-series.html`, sem encaminhar o usuário para leitura direta do Markdown. O teleprompter lê a biblioteca correspondente à temporada e apresenta uma camada de leitura dedicada.
+
+**Padrão visual:** fundo escuro violeta, painéis de alto contraste, tipografia DM Sans para interface, Instrument Serif para títulos e IBM Plex Mono para metadados; texto principal amplo, com entrelinha generosa e largura controlada para acompanhar a fala.
+
+**Controles:** seleção de idioma (PT/EN/IT/ES), seleção de episódio, aumento/redução de fonte, espelhamento, tela cheia, rolagem automática com velocidade ajustável, pausa, retorno ao início e cópia do roteiro.
+
+**Conteúdo apresentado:** capa, roteiro falado, duração, direção de gravação, legenda, CTA e nota de integridade quando disponível. A interface adapta a leitura às variações de estrutura das bibliotecas das temporadas 02–08, sem alterar os textos-fonte.
+
+**Rotas:**
+- Temporada 01: `player.html?id=LI-001` (mantém a interface original).
+- Temporadas 02–08: `player-series.html?season=8&id=LI-017&lang=pt` (exemplo de rota; alterar temporada, episódio e idioma conforme necessário).
+
+A interface unificada não significa que os vídeos estejam gravados. O estado continua sendo roteiro em primeira versão/revisão, até a validação pessoal e a produção audiovisual.
