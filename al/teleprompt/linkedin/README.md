@@ -181,3 +181,17 @@ Assinatura registrada: “Building businesses, digital systems and meaningful ve
 - Cada idioma terá teleprompter, legenda, capa e CTA próprios.
 
 **Status:** a página de estratégia e as apresentações profissionais estão integradas. Os 10 roteiros existentes continuam originalmente em português; as traduções integrais dos episódios precisam ser produzidas e revisadas antes de serem marcadas como prontas para gravação. Não declarar que os 40 roteiros já existem.
+
+
+## Biblioteca multilíngue — Temporada 01
+
+Os dez episódios da temporada inicial possuem versão-base em português no arquivo `episodes.json` e adaptações faladas em três bibliotecas:
+- `translations-en.md` — English recording scripts, captions and CTAs.
+- `translations-it.md` — copioni italiani, didascalie e CTA.
+- `translations-es.md` — guiones en español, textos de publicación y CTA.
+
+A central `index.html` oferece acesso direto às quatro versões. As adaptações foram escritas para fala natural, não como tradução literal. O idioma de gravação deve refletir a capacidade real de comunicação; não declarar fluência além do que é verdadeiro.
+
+## Produção das linhas editoriais 02–08
+
+O arquivo `producao-temporadas-02-08.md` contém sete roteiros-piloto em português (um para cada linha editorial restante) e o backlog LI-018–LI-053. São roteiros-piloto e pautas, não temporadas completas. Os novos episódios ainda precisam de revisão, adaptação EN/IT/ES e validação das informações operacionais antes da publicação.
