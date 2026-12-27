@@ -267,16 +267,29 @@ Contém 10 episódios (LI-017, LI-049–LI-053 e LI-085–LI-088), com 40 roteir
 
 ## Arquitetura digital dos teleprompters — padrão visual e funcional
 
-A partir da central de gravação, todos os episódios das Temporadas 02–08 abrem em `player-series.html`, sem encaminhar o usuário para leitura direta do Markdown. O teleprompter lê a biblioteca correspondente à temporada e apresenta uma camada de leitura dedicada.
+A partir da central de gravação, todos os episódios das Temporadas 02–09 abrem em `player-series.html`, sem encaminhar o usuário para leitura direta do Markdown. O teleprompter lê a biblioteca correspondente à temporada e apresenta uma camada de leitura dedicada.
 
 **Padrão visual:** fundo escuro violeta, painéis de alto contraste, tipografia DM Sans para interface, Instrument Serif para títulos e IBM Plex Mono para metadados; texto principal amplo, com entrelinha generosa e largura controlada para acompanhar a fala.
 
 **Controles:** seleção de idioma (PT/EN/IT/ES), seleção de episódio, aumento/redução de fonte, espelhamento, tela cheia, rolagem automática com velocidade ajustável, pausa, retorno ao início e cópia do roteiro.
 
-**Conteúdo apresentado:** capa, roteiro falado, duração, direção de gravação, legenda, CTA e nota de integridade quando disponível. A interface adapta a leitura às variações de estrutura das bibliotecas das temporadas 02–08, sem alterar os textos-fonte.
+**Conteúdo apresentado:** capa, roteiro falado, duração, direção de gravação, legenda, CTA e nota de integridade quando disponível. A interface adapta a leitura às variações de estrutura das bibliotecas das temporadas 02–09, sem alterar os textos-fonte.
 
 **Rotas:**
 - Temporada 01: `player.html?id=LI-001` (mantém a interface original).
-- Temporadas 02–08: `player-series.html?season=8&id=LI-017&lang=pt` (exemplo de rota; alterar temporada, episódio e idioma conforme necessário).
+- Temporadas 02–09: `player-series.html?season=9&id=LI-089&lang=pt` (exemplo de rota; alterar temporada, episódio e idioma conforme necessário).
 
 A interface unificada não significa que os vídeos estejam gravados. O estado continua sendo roteiro em primeira versão/revisão, até a validação pessoal e a produção audiovisual.
+
+
+## Temporada 09 — Roadmap da Arquitetura de Legado
+
+A Temporada 09 apresenta a experiência do mentorando e o roadmap executivo de 12 meses. São 14 episódios (LI-089 a LI-102), com 56 versões faladas em português, inglês, italiano e espanhol, além de capas, legendas e CTAs.
+
+**Biblioteca:** [temporada-09-roadmap-arquitetura-de-legado.md](temporada-09-roadmap-arquitetura-de-legado.md)  
+**Teleprompter:** `player-series.html?season=9&id=LI-089&lang=pt`  
+**Catálogo:** [catalogo.html](catalogo.html)
+
+Materiais de referência usados: `AF_Arquitetura_de_Legado_Roadmap_12_Meses.pptx` (14 slides) e `Roadmap de Arquitetura de Legado.png`. Os originais estão preservados na Biblioteca do ChatGPT; ainda não há URL pública de download desses binários dentro do repositório.
+
+**Estado:** primeira versão editorial completa; revisão pessoal e leitura em voz alta pendentes. Não significa vídeos gravados, editados ou publicados.
