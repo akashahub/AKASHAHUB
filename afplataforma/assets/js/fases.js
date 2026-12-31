@@ -191,32 +191,78 @@ export function renderFase2() {
 
 export function renderFase3() {
   const appsFase3 = `
-    <h3 class="section-h">Plataforma original · 7 módulos</h3>
-    <p class="notes-hint">O núcleo original do Alinhamento Financeiro permanece aqui: sete módulos, 21 materiais e ferramentas vinculadas. Os roteiros completos de condução ficam privados no teleprompter do mentor; os materiais do mentorando permanecem separados.</p>
-    <div class="module-list">
-      ${[
-        ["01","Fundação de Capital de Segurança","Reserva, cash-flow e proteção financeira","module:module01"],
-        ["02","Capital Criativo e Inovação Lucrativa","Ideação, validação e criação de valor","module:module02"],
-        ["03","Motor de Execução e Determinação","Prioridades, accountability e execução","module:module03"],
-        ["04","Capital Relacional e Reciprocidade","Rede, conexões e entrega de valor","module:module04"],
-        ["05","Comunicação, Negociação e Expressão de Valor","Pitch, negociação e comunicação","module:module05"],
-        ["06","Visão Estratégica e Planejamento de Longo Prazo","Visão, cenários e planejamento","module:module06"],
-        ["07","Governança de Consciência e Opulência Sistêmica","Governança, valores e legado","module:module07"]
-      ].map(([num,title,desc,view]) => `
-        <div class="mod-row" data-nav="${view}" role="button" tabindex="0" style="cursor:pointer">
-          <div class="mod-num">${num}</div>
-          <div class="mod-body"><h3>${title}</h3><p>${desc}</p></div>
-          <div class="mod-lock" aria-hidden="true">↗</div>
+    <section class="af-capital-os-intro" aria-label="Alinhamento Financeiro Capital OS">
+      <div class="af-capital-os-art">
+        <img src="assets/img/banners/dash.webp" alt="Arte original do painel Alinhamento Financeiro" loading="lazy">
+        <div class="af-capital-os-art-label"><span>AF · CAPITAL OS</span><strong>O universo do capital consciente</strong><small>Clareza · Estrutura · Movimento · Continuidade</small></div>
+      </div>
+      <div class="af-capital-os-copy">
+        <span class="af-capital-os-kicker">ARQUITETURA DE LEGADO · FASE 03</span>
+        <h3>Organize recursos. Desenvolva capacidade. Construa continuidade.</h3>
+        <p>Uma jornada integrada em sete dimensões. Entre em cada módulo para acessar sua trilha original, materiais e ferramentas vinculadas.</p>
+      </div>
+    </section>
+    <section class="af-capital-os-start" aria-labelledby="af-capital-os-start-title">
+      <div class="af-capital-os-start-copy">
+        <span class="af-capital-os-priority">PRIORIDADE PRINCIPAL · USE SEMPRE</span>
+        <h3 id="af-capital-os-start-title">Comece pelo Cash-Flow</h3>
+        <p>Antes de planejar crescimento, tenha clareza sobre o dinheiro real: o que entra, o que sai, o que está previsto e o que precisa de atenção.</p>
+        <div class="af-capital-os-start-actions">
+          <button class="af-capital-os-primary-action" type="button" data-tool="cashflow">Abrir meu Cash-Flow <span aria-hidden="true">↗</span></button>
+          <span class="af-capital-os-action-note">Sua ferramenta central de acompanhamento financeiro.</span>
         </div>
-      `).join("")}
-    </div>
+      </div>
+      <div class="af-capital-os-cash-image"><img src="assets/img/tools/cashflow.webp" alt="Imagem original da ferramenta Cash-Flow" loading="lazy"></div>
+      <div class="af-capital-os-routine" aria-label="Como usar o Cash-Flow">
+        <div><span>01</span><strong>Registre</strong><p>Cadastre entradas, saídas, valores e datas.</p></div>
+        <div><span>02</span><strong>Analise</strong><p>Confira saldo, despesas, compromissos e recorrências.</p></div>
+        <div><span>03</span><strong>Ajuste</strong><p>Decida o que manter, reduzir, cancelar ou acompanhar.</p></div>
+      </div>
+    </section>
+    <section class="af-capital-os-guidance" aria-label="Orientação para começar">
+      <div><span class="af-capital-os-kicker">SEU FLUXO DE TRABALHO</span><h3>O que fazer agora?</h3><p>Siga esta ordem para transformar os registros em decisões e evolução.</p></div>
+      <ol>
+        <li><b>Faça o diagnóstico financeiro</b><span>Atualize seu Cash-Flow e identifique a situação atual.</span></li>
+        <li><b>Resolva os pontos prioritários</b><span>Organize compromissos, dívidas, despesas e previsibilidade.</span></li>
+        <li><b>Desenvolva as sete dimensões</b><span>Avance pelos módulos e aplique as ferramentas de cada etapa.</span></li>
+        <li><b>Revise e acompanhe</b><span>Use metas, indicadores e planejamento para manter a evolução.</span></li>
+      </ol>
+    </section>
+    <section class="af-capital-os-map" aria-label="Mapa dos sete módulos do Alinhamento Financeiro">
+      <div class="af-capital-os-stage">
+        <div class="af-capital-os-stage-head"><span>01 · BASE</span><h3>Estabilizar</h3><p>Segurança e clareza sobre os recursos.</p></div>
+        <div class="af-capital-os-module-grid af-capital-os-module-grid-one">
+          <div class="af-capital-os-module" data-nav="module:module01" role="button" tabindex="0">
+            <img src="assets/img/capas/ali-01.jpg" alt="Capa original do módulo 1" loading="lazy">
+            <div><span>DIMENSÃO 01</span><h4>Fundação de Capital de Segurança</h4><p>Reserva, cash-flow e proteção financeira.</p><b>Entrar no módulo ↗</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="af-capital-os-stage">
+        <div class="af-capital-os-stage-head"><span>02 · DESENVOLVIMENTO</span><h3>Desenvolver</h3><p>Capacidade criativa, execução, relações e expressão de valor.</p></div>
+        <div class="af-capital-os-module-grid">
+          <div class="af-capital-os-module" data-nav="module:module02" role="button" tabindex="0"><img src="assets/img/capas/ali-02.jpg" alt="Capa original do módulo 2" loading="lazy"><div><span>DIMENSÃO 02</span><h4>Capital Criativo e Inovação Lucrativa</h4><p>Ideação, validação e criação de valor.</p><b>Entrar no módulo ↗</b></div></div>
+          <div class="af-capital-os-module" data-nav="module:module03" role="button" tabindex="0"><img src="assets/img/capas/ali-03.jpg" alt="Capa original do módulo 3" loading="lazy"><div><span>DIMENSÃO 03</span><h4>Motor de Execução e Determinação</h4><p>Prioridades, accountability e execução.</p><b>Entrar no módulo ↗</b></div></div>
+          <div class="af-capital-os-module" data-nav="module:module04" role="button" tabindex="0"><img src="assets/img/capas/ali-04.jpg" alt="Capa original do módulo 4" loading="lazy"><div><span>DIMENSÃO 04</span><h4>Capital Relacional e Reciprocidade</h4><p>Rede, conexões e entrega de valor.</p><b>Entrar no módulo ↗</b></div></div>
+          <div class="af-capital-os-module" data-nav="module:module05" role="button" tabindex="0"><img src="assets/img/capas/ali-05.jpg" alt="Capa original do módulo 5" loading="lazy"><div><span>DIMENSÃO 05</span><h4>Comunicação, Negociação e Expressão de Valor</h4><p>Pitch, negociação e comunicação.</p><b>Entrar no módulo ↗</b></div></div>
+        </div>
+      </div>
+      <div class="af-capital-os-stage">
+        <div class="af-capital-os-stage-head"><span>03 · CONTINUIDADE</span><h3>Consolidar</h3><p>Visão de longo prazo, governança e legado.</p></div>
+        <div class="af-capital-os-module-grid">
+          <div class="af-capital-os-module" data-nav="module:module06" role="button" tabindex="0"><img src="assets/img/capas/ali-06.jpg" alt="Capa original do módulo 6" loading="lazy"><div><span>DIMENSÃO 06</span><h4>Visão Estratégica e Planejamento de Longo Prazo</h4><p>Visão, cenários e planejamento.</p><b>Entrar no módulo ↗</b></div></div>
+          <div class="af-capital-os-module" data-nav="module:module07" role="button" tabindex="0"><img src="assets/img/capas/ali-07.jpg" alt="Capa original do módulo 7" loading="lazy"><div><span>DIMENSÃO 07</span><h4>Governança de Consciência e Opulência Sistêmica</h4><p>Governança, valores e legado.</p><b>Entrar no módulo ↗</b></div></div>
+        </div>
+      </div>
+    </section>
+    <p class="notes-hint af-capital-os-preservation">O núcleo original permanece intacto: sete módulos, 21 materiais e ferramentas vinculadas. Os roteiros completos de condução ficam privados no teleprompter do mentor; os materiais do mentorando permanecem separados.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px">
       <button class="tool-btn" type="button" data-nav="modules">Abrir trilha e materiais</button>
       <button class="tool-btn" type="button" data-nav="call">Abrir call / encontro</button>
     </div>
 
-    <h3 class="section-h">Ferramentas originais do Alinhamento Financeiro</h3>
-    <p class="notes-hint">Acesso direto às ferramentas operacionais. Cada uma mantém seu próprio fluxo de dados; não substituímos os aplicativos independentes por formulários simplificados.</p>
+    <h3 class="section-h">Ferramentas de apoio</h3>
+    <p class="notes-hint">Depois de atualizar o Cash-Flow, use estas ferramentas conforme a necessidade do seu momento. Elas continuam disponíveis e mantêm seus próprios dados e funcionalidades.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px">
       <button class="tool-btn" type="button" data-tool="cashflow">Cash-Flow</button>
       <button class="tool-btn" type="button" data-tool="ideation">Ideias / Ideation</button>
@@ -230,7 +276,8 @@ export function renderFase3() {
       <button class="tool-btn" type="button" data-nav="tools">Todas as ferramentas</button>
     </div>
 
-    <h3 class="section-h">Central Financeira integrada</h3>
+    <h3 class="section-h">Aplicativos de gestão e aprofundamento</h3>
+    <p class="notes-hint">Acesse estas áreas quando precisar aprofundar a análise, organizar uma frente específica ou acompanhar resultados.</p>
     <p class="notes-hint">Um único ambiente para organizar rendas, recebimentos, gastos fixos, compromissos, calendário e fluxo de caixa. Os registros existentes são preservados e consolidados sem duplicação.</p>
     <p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
       <a class="tool-btn" href="/afplataforma/central-financeira/">Abrir Central Financeira</a>
