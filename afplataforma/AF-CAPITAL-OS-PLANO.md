@@ -47,3 +47,15 @@ Cada cartão preservará o ID de navegação original (`module:module01` ... `mo
 4. Ligar os cartões aos IDs/rotas já existentes, sem refazer a lógica dos apps.
 5. Executar validações estáticas e funcionais possíveis; documentar o que depende de teste autenticado.
 6. Abrir PR em draft para revisão; não fazer merge/deploy automaticamente.
+
+## Hierarquia de uso e prioridade operacional
+
+A experiência deve responder imediatamente "por onde começo?" e "o que faço agora?".
+
+1. **Cash-Flow — prioridade operacional principal:** primeiro acesso e ação mais evidente. Registrar entradas e saídas, revisar saldo e compromissos, analisar recorrências e decidir ações (manter/reduzir/cancelar). O botão abre a ferramenta original via `data-tool="cashflow"`; não recria nem duplica o fluxo de dados.
+2. **Orientação de execução:** apresentar uma sequência curta e autoexplicativa: registrar → analisar → ajustar → desenvolver → revisar.
+3. **Sete módulos — jornada de desenvolvimento:** manter a sequência e o conteúdo originais; as ferramentas de cada módulo são usadas no contexto correspondente.
+4. **Ferramentas de apoio:** Ideation, Execução Semanal, Mapa de Rede, Pitch, Fono, Visão 1 Página e Declaração de Legado continuam disponíveis, mas com hierarquia visual secundária ao Cash-Flow.
+5. **Aplicativos de gestão e aprofundamento:** Central Financeira, Precificação, Indicadores, Metas, Planejamento, Sustentabilidade das Ofertas, Decisões Comerciais, Acompanhamento de Resultados, Central de Rendas e QuiteI ficam acessíveis como áreas de aprofundamento, sem competir com a ação principal.
+
+O Cash-Flow não substitui os sete módulos. Ele é a base recorrente de gestão financeira; os sete módulos desenvolvem as capacidades que sustentam e ampliam essa gestão.
