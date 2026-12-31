@@ -202,6 +202,32 @@ export function renderFase3() {
         <p>Uma jornada integrada em sete dimensões. Entre em cada módulo para acessar sua trilha original, materiais e ferramentas vinculadas.</p>
       </div>
     </section>
+    <section class="af-capital-os-start" aria-labelledby="af-capital-os-start-title">
+      <div class="af-capital-os-start-copy">
+        <span class="af-capital-os-priority">PRIORIDADE PRINCIPAL · USE SEMPRE</span>
+        <h3 id="af-capital-os-start-title">Comece pelo Cash-Flow</h3>
+        <p>Antes de planejar crescimento, tenha clareza sobre o dinheiro real: o que entra, o que sai, o que está previsto e o que precisa de atenção.</p>
+        <div class="af-capital-os-start-actions">
+          <button class="af-capital-os-primary-action" type="button" data-tool="cashflow">Abrir meu Cash-Flow <span aria-hidden="true">↗</span></button>
+          <span class="af-capital-os-action-note">Sua ferramenta central de acompanhamento financeiro.</span>
+        </div>
+      </div>
+      <div class="af-capital-os-cash-image"><img src="assets/img/tools/cashflow.webp" alt="Imagem original da ferramenta Cash-Flow" loading="lazy"></div>
+      <div class="af-capital-os-routine" aria-label="Como usar o Cash-Flow">
+        <div><span>01</span><strong>Registre</strong><p>Cadastre entradas, saídas, valores e datas.</p></div>
+        <div><span>02</span><strong>Analise</strong><p>Confira saldo, despesas, compromissos e recorrências.</p></div>
+        <div><span>03</span><strong>Ajuste</strong><p>Decida o que manter, reduzir, cancelar ou acompanhar.</p></div>
+      </div>
+    </section>
+    <section class="af-capital-os-guidance" aria-label="Orientação para começar">
+      <div><span class="af-capital-os-kicker">SEU FLUXO DE TRABALHO</span><h3>O que fazer agora?</h3><p>Siga esta ordem para transformar os registros em decisões e evolução.</p></div>
+      <ol>
+        <li><b>Faça o diagnóstico financeiro</b><span>Atualize seu Cash-Flow e identifique a situação atual.</span></li>
+        <li><b>Resolva os pontos prioritários</b><span>Organize compromissos, dívidas, despesas e previsibilidade.</span></li>
+        <li><b>Desenvolva as sete dimensões</b><span>Avance pelos módulos e aplique as ferramentas de cada etapa.</span></li>
+        <li><b>Revise e acompanhe</b><span>Use metas, indicadores e planejamento para manter a evolução.</span></li>
+      </ol>
+    </section>
     <section class="af-capital-os-map" aria-label="Mapa dos sete módulos do Alinhamento Financeiro">
       <div class="af-capital-os-stage">
         <div class="af-capital-os-stage-head"><span>01 · BASE</span><h3>Estabilizar</h3><p>Segurança e clareza sobre os recursos.</p></div>
@@ -235,8 +261,8 @@ export function renderFase3() {
       <button class="tool-btn" type="button" data-nav="call">Abrir call / encontro</button>
     </div>
 
-    <h3 class="section-h">Ferramentas originais do Alinhamento Financeiro</h3>
-    <p class="notes-hint">Acesso direto às ferramentas operacionais. Cada uma mantém seu próprio fluxo de dados; não substituímos os aplicativos independentes por formulários simplificados.</p>
+    <h3 class="section-h">Ferramentas de apoio</h3>
+    <p class="notes-hint">Depois de atualizar o Cash-Flow, use estas ferramentas conforme a necessidade do seu momento. Elas continuam disponíveis e mantêm seus próprios dados e funcionalidades.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px">
       <button class="tool-btn" type="button" data-tool="cashflow">Cash-Flow</button>
       <button class="tool-btn" type="button" data-tool="ideation">Ideias / Ideation</button>
@@ -250,7 +276,8 @@ export function renderFase3() {
       <button class="tool-btn" type="button" data-nav="tools">Todas as ferramentas</button>
     </div>
 
-    <h3 class="section-h">Central Financeira integrada</h3>
+    <h3 class="section-h">Aplicativos de gestão e aprofundamento</h3>
+    <p class="notes-hint">Acesse estas áreas quando precisar aprofundar a análise, organizar uma frente específica ou acompanhar resultados.</p>
     <p class="notes-hint">Um único ambiente para organizar rendas, recebimentos, gastos fixos, compromissos, calendário e fluxo de caixa. Os registros existentes são preservados e consolidados sem duplicação.</p>
     <p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
       <a class="tool-btn" href="/afplataforma/central-financeira/">Abrir Central Financeira</a>
